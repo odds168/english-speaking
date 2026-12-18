@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>英文口說輔助畫面</title>
+<title>Speaker / Listener 互動區</title>
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; background:#f4f1e8; color:#173b38; }
@@ -82,13 +82,11 @@
 <body>
 <main>
   <section id="joinScreen">
-    <h1>英文口說輔助畫面</h1>
+    <h1>Speaker / Listener 互動區</h1>
     <div class="card">
       <p class="hint">聊天和語音在 LINE。這裡只給 Speaker 話題，讓 Listener 提供建議。</p>
       <label for="nickname">暱稱</label>
       <input id="nickname" type="text" maxlength="30" autocomplete="nickname" placeholder="例如：Wu">
-      <label for="roomCode">房間代號</label>
-      <input id="roomCode" type="text" maxlength="40" placeholder="大家輸入同一個代號">
       <label>我是</label>
       <div class="role-row">
         <button id="pickSpeaker" class="role" type="button">🎙 Speaker</button>
@@ -219,13 +217,10 @@ function randomTopic(exceptEn = "") {
 try {
   const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
   if (saved.nickname) $("nickname").value = saved.nickname;
-  if (saved.room) $("roomCode").value = saved.room;
   if (saved.role === "speaker" || saved.role === "listener") setRole(saved.role);
 } catch (e) {}
-const roomFromLink = new URLSearchParams(location.search).get("room");
-if (roomFromLink) $("roomCode").value = roomFromLink;
 $("copyLinkBtn").addEventListener("click", async () => {
-  const link = `${location.origin}${location.pathname}?room=${encodeURIComponent(room)}`;
+  const link = `${location.origin}${location.pathname}`;
   try {
     await navigator.clipboard.writeText(link);
     $("copyLinkBtn").textContent = "✅ 連結已複製，貼到 LINE 吧";
@@ -237,9 +232,9 @@ $("copyLinkBtn").addEventListener("click", async () => {
 
 $("joinBtn").addEventListener("click", async () => {
   nickname = $("nickname").value.trim().slice(0, 30);
-  room = cleanRoomCode($("roomCode").value);
+  room = "main"; // 固定房間，所有人進同一個
   if (!nickname || !room) {
-    $("joinError").textContent = "請輸入暱稱和房間代號。";
+    $("joinError").textContent = "請輸入暱稱。";
     return;
   }
   try {
@@ -264,7 +259,7 @@ $("joinBtn").addEventListener("click", async () => {
 
     $("joinScreen").hidden = true;
     $("roomScreen").hidden = false;
-    $("roomTitle").textContent = `房間：${room}`;
+    $("roomTitle").textContent = "Speaker / Listener 互動區";
     setRole(role);
     listen();
   } catch (err) {
