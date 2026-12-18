@@ -45,15 +45,22 @@
   /* 手機上下兩部分：上半主題、下半 Listener 提示 */
   main:has(#roomScreen:not([hidden])) { padding:0; }
   #roomScreen { display:flex; flex-direction:column; height:100dvh; }
-  .room-bar { display:flex; align-items:center; gap:8px; padding:10px 12px 0; }
-  .room-bar h1 { font-size:20px; margin:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .bar-btn { min-height:44px; font-size:16px; font-weight:800; padding:8px 14px; }
-  .members-bar { padding:8px 12px 0; }
-  .members-bar .chip { font-size:15px; padding:5px 10px; }
-  .upper { flex:1 1 50%; display:flex; flex-direction:column; justify-content:center; margin:12px; margin-bottom:6px; overflow:auto; }
-  .lower { flex:1 1 50%; display:flex; flex-direction:column; margin:6px 12px 12px; padding:14px 16px; overflow:hidden; }
-  .lower h2 { margin:0 0 4px; font-size:22px; }
-  #suggestions { flex:1; overflow-y:auto; }
+  .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
+  .room-bar h1 { font-size:16px; margin:0; white-space:nowrap; }
+  .bar-btn { min-height:36px; font-size:14px; font-weight:800; padding:6px 10px; }
+  .members-bar { display:flex; align-items:center; gap:6px; padding:6px 10px 0; overflow-x:auto; white-space:nowrap; }
+  .members-bar .hint { font-size:14px; }
+  .members-bar .chip { font-size:14px; padding:3px 8px; }
+  .upper { flex:1 1 45%; display:flex; flex-direction:column; justify-content:center; margin:10px; margin-bottom:5px; padding:16px; overflow:auto; }
+  .lower { flex:1 1 55%; display:flex; flex-direction:column; margin:5px 10px 10px; padding:12px 14px; overflow:hidden; }
+  .lower h2 { margin:0 0 8px; font-size:19px; }
+  #suggestions { flex:1; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:start; }
+  #suggestions .suggestion { margin:0; padding:10px; border-radius:12px; }
+  #suggestions .suggestion .text { font-size:18px; }
+  #suggestions .suggestion.latest .text { font-size:20px; }
+  #suggestions .suggestion .from { font-size:13px; margin-top:4px; }
+  #suggestions .done-btn { min-height:36px; font-size:15px; padding:6px 12px; margin-top:8px; }
+  #suggestions .new-badge { font-size:13px; padding:2px 8px; margin-bottom:6px; }
   .input-row { display:flex; gap:8px; margin-top:10px; }
   .input-row input { flex:1; min-width:0; font-size:19px; padding:12px; }
   .input-row .big { width:auto; min-height:52px; font-size:19px; padding:12px 18px; margin-top:0; white-space:nowrap; }
@@ -100,7 +107,6 @@
     <div class="card topic-card upper">
       <div class="hint">🎙 Speaker 討論主題</div>
       <div id="topicEn" class="topic-en">Loading…</div>
-      <div id="topicZh" class="topic-zh"></div>
       <button id="shuffleBtn" class="big" type="button" hidden>🔀 換話題</button>
       <p id="topicHint" class="hint" hidden>只有 🎙 Speaker 能換主話題，你可以在下方提供建議。</p>
     </div>
@@ -108,7 +114,7 @@
     <div class="card lower">
       <h2>🎧 Listener 提示 <span id="suggestCount" class="suggest-count"></span></h2>
       <div id="suggestions"><p class="hint">還沒有提示。</p></div>
-      <div class="input-row">
+      <div class="input-row" id="inputRow">
         <input id="suggestionInput" type="text" maxlength="200" placeholder="輸入提示或指定句子…">
         <button id="sendBtn" class="big" type="button">送出</button>
       </div>
@@ -182,6 +188,8 @@ function setRole(next) {
   $("switchBtn").textContent = role === "speaker" ? "🔁 切換成 Listener" : "🔁 切換成 Speaker";
   $("shuffleBtn").hidden = role !== "speaker";
   $("topicHint").hidden = role === "speaker";
+  // Speaker 不能輸入提示，只有 Listener 可以。
+  $("inputRow").hidden = role === "speaker";
 }
 $("pickSpeaker").addEventListener("click", () => setRole("speaker"));
 $("pickListener").addEventListener("click", () => setRole("listener"));
@@ -249,7 +257,7 @@ function listen() {
   onValue(ref(db, `rooms/${room}/members`), (snap) => {
     const members = snap.val() || {};
     const entries = Object.entries(members);
-    $("memberCount").textContent = `房間裡有 ${entries.length} 人`;
+    $("memberCount").textContent = `${entries.length} 人`;
     const box = $("members");
     box.replaceChildren();
     for (const [id, member] of entries) {
@@ -265,7 +273,6 @@ function listen() {
     if (!topic) return;
     currentTopicEn = topic.en;
     $("topicEn").textContent = topic.en;
-    $("topicZh").textContent = topic.zh || "";
   });
 
   let seenSuggestionIds = null;
@@ -330,7 +337,7 @@ $("shuffleBtn").addEventListener("click", async () => {
 
 async function sendSuggestion() {
   const text = $("suggestionInput").value.trim().slice(0, 200);
-  if (!text || !db) return;
+  if (!text || !db || role === "speaker") return;
   await push(ref(db, `rooms/${room}/suggestions`), {
     text, from: nickname, done: false, ts: Date.now()
   });
