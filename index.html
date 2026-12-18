@@ -287,7 +287,8 @@ function cleanRoomCode(value) {
 function randomTopic(exceptEn = "") {
   const pool = TOPICS.filter(t => t.en !== exceptEn);
   const t = pool[Math.floor(Math.random() * pool.length)];
-  return { en: t.en, level: t.level, news: !!t.news, by: nickname, ts: Date.now() };
+  // 資料庫規則要求 topic 必須含 zh 欄位，缺了會被拒絕寫入。
+  return { en: t.en, zh: "", by: nickname, ts: Date.now() };
 }
 
 // 記住上次的暱稱、房間代號和身分，下次打開不用重打。
