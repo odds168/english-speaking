@@ -43,8 +43,9 @@
   .error { color:#b91c1c; font-size:20px; font-weight:700; min-height:28px; }
   [hidden] { display:none !important; }
   /* 手機上下兩部分：上半主題、下半 Listener 提示 */
-  main:has(#roomScreen:not([hidden])) { padding:0; }
-  #roomScreen { display:flex; flex-direction:column; height:100dvh; }
+  html, body { height:100%; }
+  main:has(#roomScreen:not([hidden])) { padding:0; height:100dvh; }
+  #roomScreen { display:flex; flex-direction:column; height:100%; }
   .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
   .my-role { flex:1; font-size:18px; font-weight:800; color:#0a403e; }
   .room-bar h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
@@ -80,7 +81,6 @@
   @media (min-width:761px) {
     /* iPad / PC：置中、滿版高度，上下分區跟手機一樣 */
     main { max-width:900px; }
-    #roomScreen { height:100dvh; }
     .topic-en { font-size:36px; }
     #suggestions .suggestion .text { font-size:20px; }
     .emoji-panel { grid-template-columns:repeat(12, 1fr); }
