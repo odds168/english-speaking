@@ -114,7 +114,6 @@
         <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換話題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
-      <p id="topicHint" class="hint" hidden>只有 🎙 Speaker 能換主話題，你可以在下方提供建議。</p>
     </div>
 
     <div class="card lower">
@@ -193,7 +192,6 @@ function setRole(next) {
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = role === "speaker" ? "🔁 切換成 Listener" : "🔁 切換成 Speaker";
   $("shuffleBtn").hidden = role !== "speaker";
-  $("topicHint").hidden = role === "speaker";
   // Speaker 不能輸入提示，只有 Listener 可以。
   $("inputRow").hidden = role === "speaker";
 }
