@@ -19,8 +19,8 @@
   .big { width:100%; min-height:64px; font-size:24px; font-weight:800; padding:16px; margin-top:16px; background:#0e5a56; color:#fff; }
   .topic-card .big { background:#f7f3e8; color:#0a403e; }
   .role-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .role { min-height:72px; font-size:24px; font-weight:800; background:#e3efe9; color:#173b38; }
-  .role.selected { background:#0a403e; color:#fff; }
+  .role { min-height:80px; font-size:26px; font-weight:800; background:#fff; color:#173b38; border:3px solid #b9d2c9; }
+  .role.selected { background:#0a403e; color:#fff; border-color:#0a403e; box-shadow:0 0 0 3px #e9c46a; }
   .switch { background:#e9c46a; color:#173b38; }
   .copy-link { background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
   .topic-en { font-family: Georgia, "Times New Roman", serif; font-size:clamp(22px,5.5vw,32px); font-weight:700; line-height:1.3; margin:8px 0; }
@@ -90,7 +90,7 @@
       <label>我是</label>
       <div class="role-row">
         <button id="pickSpeaker" class="role" type="button">🎙 Speaker</button>
-        <button id="pickListener" class="role selected" type="button">🎧 Listener</button>
+        <button id="pickListener" class="role" type="button">🎧 Listener</button>
       </div>
       <button id="joinBtn" class="big" type="button">進入</button>
       <p id="joinError" class="error"></p>
@@ -182,7 +182,7 @@ const TOPICS = [
 ];
 
 const $ = (id) => document.getElementById(id);
-let role = "listener";
+let role = ""; // 未選擇，必填
 let room = "";
 let nickname = "";
 let uid = "";
@@ -217,7 +217,6 @@ function randomTopic(exceptEn = "") {
 try {
   const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
   if (saved.nickname) $("nickname").value = saved.nickname;
-  if (saved.role === "speaker" || saved.role === "listener") setRole(saved.role);
 } catch (e) {}
 $("copyLinkBtn").addEventListener("click", async () => {
   const link = `${location.origin}${location.pathname}`;
@@ -233,8 +232,12 @@ $("copyLinkBtn").addEventListener("click", async () => {
 $("joinBtn").addEventListener("click", async () => {
   nickname = $("nickname").value.trim().slice(0, 30);
   room = "main"; // 固定房間，所有人進同一個
-  if (!nickname || !room) {
+  if (!nickname) {
     $("joinError").textContent = "請輸入暱稱。";
+    return;
+  }
+  if (role !== "speaker" && role !== "listener") {
+    $("joinError").textContent = "請選擇你是 Speaker 還是 Listener。";
     return;
   }
   try {
