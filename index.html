@@ -479,14 +479,22 @@ $("joinBtn").addEventListener("click", async () => {
 
 function listen() {
   let wasConnected = null;
-  onValue(ref(db, ".info/connected"), (snap) => {
+  onValue(ref(db, ".info/connected"), async (snap) => {
     const on = snap.val() === true;
     const dot = $("connDot");
     dot.className = "conn-dot " + (on ? "on" : "off");
     dot.title = on ? "已連線" : "連線中斷，重新連線中";
     dot.setAttribute("aria-label", dot.title);
     if (wasConnected === true && !on) showToast("⚠️ 連線中斷，正在重新連線…");
-    if (wasConnected === false && on) showToast("✅ 已重新連線");
+    if (wasConnected === false && on) {
+      showToast("✅ 已重新連線");
+      // 斷線時伺服器已把自己移出名單，重連後把自己加回去。
+      try {
+        const memberRef = ref(db, `rooms/${room}/members/${uid}`);
+        await onDisconnect(memberRef).remove();
+        await set(memberRef, { name: nickname, role, ts: Date.now() });
+      } catch (e) {}
+    }
     wasConnected = on;
   });
 
