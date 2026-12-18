@@ -381,6 +381,55 @@ let uid = "";
 let db = null;
 let currentTopicEn = "";
 let currentSuggestionIds = [];
+let renderSuggestions = null;
+// 最近聊過的 20 題存在自己裝置上，換話題時避開（不動資料庫結構）。
+let recentTopics = [];
+try {
+  const savedRecent = JSON.parse(localStorage.getItem("englishSpeakingRecentTopics") || "[]");
+  if (Array.isArray(savedRecent)) recentTopics = savedRecent.filter(t => typeof t === "string").slice(0, 20);
+} catch (e) {}
+function rememberTopic(en) {
+  if (!en || recentTopics[0] === en) return;
+  recentTopics = [en, ...recentTopics.filter(t => t !== en)].slice(0, 20);
+  try { localStorage.setItem("englishSpeakingRecentTopics", JSON.stringify(recentTopics)); } catch (e) {}
+}
+// 新提示提醒：標題閃爍（電腦/平板分頁）＋輕提示音（iPhone 沒有震動）。
+const baseTitle = document.title;
+let titleTimer = null;
+let audioCtx = null;
+document.addEventListener("click", () => {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
+}, { once: true });
+function stopTitleFlash() {
+  clearInterval(titleTimer); titleTimer = null;
+  document.title = baseTitle;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) stopTitleFlash(); });
+window.addEventListener("focus", stopTitleFlash);
+function alertNewSuggestion() {
+  if (navigator.vibrate) navigator.vibrate(200);
+  stopTitleFlash();
+  let flips = 0;
+  titleTimer = setInterval(() => {
+    document.title = document.title === baseTitle ? "🔔 新提示！" : baseTitle;
+    if (++flips >= 10) stopTitleFlash();
+  }, 800);
+  try {
+    if (audioCtx && audioCtx.state === "running") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    }
+  } catch (e) {}
+}
 
 function setRole(next) {
   role = next;
@@ -393,6 +442,7 @@ function setRole(next) {
   $("inputRow").hidden = role === "speaker";
   // 清空提示只有 Speaker 能按。
   $("clearBtn").hidden = role !== "speaker";
+  if (renderSuggestions) renderSuggestions();
 }
 $("pickSpeaker").addEventListener("click", () => setRole("speaker"));
 $("pickListener").addEventListener("click", () => setRole("listener"));
@@ -402,7 +452,8 @@ function cleanRoomCode(value) {
   return value.trim().replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 40);
 }
 function randomTopic(exceptEn = "") {
-  const pool = TOPICS.filter(t => t.en !== exceptEn);
+  let pool = TOPICS.filter(t => t.en !== exceptEn && !recentTopics.includes(t.en));
+  if (!pool.length) pool = TOPICS.filter(t => t.en !== exceptEn);
   const t = pool[Math.floor(Math.random() * pool.length)];
   // 資料庫規則要求 topic 必須含 zh 欄位，缺了會被拒絕寫入。
   return { en: t.en, zh: "", by: nickname, ts: Date.now() };
@@ -519,23 +570,22 @@ function listen() {
     const topic = snap.val();
     if (!topic) return;
     currentTopicEn = topic.en;
+    rememberTopic(topic.en);
     $("topicEn").textContent = topic.en;
     $("topicTag").textContent = topic.level
       ? topic.level.toUpperCase() + (topic.news ? " · 時事" : "") : "";
   });
 
   let seenSuggestionIds = null;
-  onValue(ref(db, `rooms/${room}/suggestions`), (snap) => {
-    const data = snap.val() || {};
+  let lastSuggestionsData = {};
+  renderSuggestions = (data = lastSuggestionsData, isNewArrival = false) => {
+    lastSuggestionsData = data;
     // 未完成的在前、最新的在最上面，Speaker 一眼看到最新建議。
     currentSuggestionIds = Object.keys(data);
     const items = Object.entries(data).sort((a, b) =>
       (a[1].done - b[1].done) || ((b[1].ts || 0) - (a[1].ts || 0)));
     const undone = items.filter(([, item]) => !item.done);
     const latestId = undone.length ? undone[0][0] : null;
-    const isNewArrival = seenSuggestionIds !== null && latestId && !seenSuggestionIds.has(latestId);
-    seenSuggestionIds = new Set(Object.keys(data));
-    if (isNewArrival && navigator.vibrate) navigator.vibrate(200);
     const box = $("suggestions");
     box.replaceChildren();
     if (!items.length) {
@@ -552,15 +602,30 @@ function listen() {
       const text = document.createElement("span");
       text.className = "text";
       text.textContent = item.text;
-      const btn = document.createElement("button");
-      btn.className = "done-btn";
-      btn.type = "button";
-      btn.textContent = item.done ? "取消" : "完成";
-      btn.addEventListener("click", () =>
-        update(ref(db, `rooms/${room}/suggestions/${id}`), { done: !item.done }));
-      card.append(text, btn);
+      card.append(text);
+      // 「完成」只有 Speaker 能按，Listener 只看到提示文字。
+      if (role === "speaker") {
+        const btn = document.createElement("button");
+        btn.className = "done-btn";
+        btn.type = "button";
+        btn.textContent = item.done ? "取消" : "完成";
+        btn.addEventListener("click", () =>
+          update(ref(db, `rooms/${room}/suggestions/${id}`), { done: !item.done }));
+        card.append(btn);
+      }
       box.append(card);
     }
+    return latestId;
+  };
+  onValue(ref(db, `rooms/${room}/suggestions`), (snap) => {
+    const data = snap.val() || {};
+    const undoneIds = Object.entries(data).filter(([, item]) => !item.done)
+      .sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).map(([id]) => id);
+    const latestId = undoneIds.length ? undoneIds[0] : null;
+    const isNewArrival = seenSuggestionIds !== null && latestId && !seenSuggestionIds.has(latestId);
+    seenSuggestionIds = new Set(Object.keys(data));
+    if (isNewArrival && role === "speaker") alertNewSuggestion();
+    renderSuggestions(data, isNewArrival);
   });
 }
 
