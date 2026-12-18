@@ -58,12 +58,11 @@
   .lower { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin:5px 10px 10px; padding:12px 14px; overflow:hidden; }
   .lower h2 { margin:0 0 8px; font-size:19px; }
   #suggestions { flex:1; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:start; }
-  #suggestions .suggestion { margin:0; padding:10px; border-radius:12px; }
+  #suggestions .suggestion { margin:0; padding:10px; border-radius:12px; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
   #suggestions .suggestion .text { font-size:18px; }
   #suggestions .suggestion.latest .text { font-size:20px; }
   #suggestions .suggestion .from { font-size:13px; margin-top:4px; }
-  #suggestions .done-btn { min-height:30px; font-size:13px; padding:4px 10px; margin:6px 0 0 8px; vertical-align:middle; }
-  #suggestions .text { display:inline; }
+  #suggestions .done-btn { min-height:30px; font-size:13px; padding:4px 10px; margin:0; }
   #suggestions .new-badge { font-size:13px; padding:2px 8px; margin-bottom:6px; }
   .input-row { display:flex; gap:8px; margin-top:10px; }
   .input-row input { flex:1; min-width:0; font-size:19px; padding:12px; }
