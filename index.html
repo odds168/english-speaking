@@ -322,7 +322,7 @@ function listen() {
       const btn = document.createElement("button");
       btn.className = "done-btn";
       btn.type = "button";
-      btn.textContent = item.done ? "取消" : "說完了 ✓";
+      btn.textContent = item.done ? "取消" : "完成 ✓";
       btn.addEventListener("click", () =>
         update(ref(db, `rooms/${room}/suggestions/${id}`), { done: !item.done }));
       card.append(text, btn);
