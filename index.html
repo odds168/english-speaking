@@ -45,7 +45,8 @@
   /* 手機上下兩部分：上半主題、下半 Listener 提示 */
   main:has(#roomScreen:not([hidden])) { padding:0; }
   #roomScreen { display:flex; flex-direction:column; height:100dvh; }
-  .room-bar { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:8px 10px 0; }
+  .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
+  .my-role { flex:1; font-size:18px; font-weight:800; color:#0a403e; }
   .room-bar h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
   .topic-head { display:flex; align-items:center; }
   .topic-head .hint { flex:1; }
@@ -99,6 +100,7 @@
 
   <section id="roomScreen" hidden>
     <div class="room-bar">
+      <span id="myRole" class="my-role"></span>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
     </div>
@@ -193,6 +195,7 @@ function setRole(next) {
   $("pickSpeaker").classList.toggle("selected", role === "speaker");
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = "🔁 切換身份";
+  $("myRole").textContent = role === "speaker" ? "🎙 你是 Speaker" : role === "listener" ? "🎧 你是 Listener" : "";
   $("shuffleBtn").hidden = role !== "speaker";
   // Speaker 不能輸入提示，只有 Listener 可以。
   $("inputRow").hidden = role === "speaker";
@@ -322,7 +325,7 @@ function listen() {
       const btn = document.createElement("button");
       btn.className = "done-btn";
       btn.type = "button";
-      btn.textContent = item.done ? "取消" : "完成 ✓";
+      btn.textContent = item.done ? "取消" : "完成";
       btn.addEventListener("click", () =>
         update(ref(db, `rooms/${room}/suggestions/${id}`), { done: !item.done }));
       card.append(text, btn);
