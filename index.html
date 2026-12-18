@@ -45,7 +45,7 @@
   /* 手機上下兩部分：上半主題、下半 Listener 提示 */
   main:has(#roomScreen:not([hidden])) { padding:0; }
   #roomScreen { display:flex; flex-direction:column; height:100dvh; }
-  .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
+  .room-bar { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:8px 10px 0; }
   .room-bar h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
   .topic-head { display:flex; align-items:center; }
   .topic-head .hint { flex:1; }
@@ -99,9 +99,8 @@
 
   <section id="roomScreen" hidden>
     <div class="room-bar">
-      <h1 id="roomTitle"></h1>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
-      <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗 複製連結</button>
+      <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
     </div>
     <div class="members-bar">
       <span id="memberCount" class="hint"></span>
@@ -118,8 +117,8 @@
 
     <div class="card lower">
       <div class="lower-head">
-        <h2>🎧 Listener 提示 <span id="suggestCount" class="suggest-count"></span></h2>
-        <button id="clearBtn" class="clear-btn" type="button" hidden>🗑 清空提示</button>
+        <h2>🎧 Listener 提示</h2>
+        <button id="clearBtn" class="clear-btn" type="button" hidden>🗑 清空</button>
       </div>
       <div id="suggestions"><p class="hint">還沒有提示。</p></div>
       <div class="input-row" id="inputRow">
@@ -193,7 +192,7 @@ function setRole(next) {
   role = next;
   $("pickSpeaker").classList.toggle("selected", role === "speaker");
   $("pickListener").classList.toggle("selected", role === "listener");
-  $("switchBtn").textContent = role === "speaker" ? "🔁 切換成 Listener" : "🔁 切換成 Speaker";
+  $("switchBtn").textContent = "🔁 切換身份";
   $("shuffleBtn").hidden = role !== "speaker";
   // Speaker 不能輸入提示，只有 Listener 可以。
   $("inputRow").hidden = role === "speaker";
@@ -226,7 +225,7 @@ $("copyLinkBtn").addEventListener("click", async () => {
   } catch {
     prompt("複製這個連結貼到 LINE：", link);
   }
-  setTimeout(() => { $("copyLinkBtn").textContent = "🔗 複製連結（貼到 LINE）"; }, 3000);
+  setTimeout(() => { $("copyLinkBtn").textContent = "🔗"; }, 3000);
 });
 
 $("joinBtn").addEventListener("click", async () => {
@@ -262,7 +261,6 @@ $("joinBtn").addEventListener("click", async () => {
 
     $("joinScreen").hidden = true;
     $("roomScreen").hidden = false;
-    $("roomTitle").textContent = "Speaker / Listener 互動區";
     setRole(role);
     listen();
   } catch (err) {
@@ -301,7 +299,6 @@ function listen() {
     const items = Object.entries(data).sort((a, b) =>
       (a[1].done - b[1].done) || ((b[1].ts || 0) - (a[1].ts || 0)));
     const undone = items.filter(([, item]) => !item.done);
-    $("suggestCount").textContent = undone.length ? `（${undone.length} 則待說）` : "";
     const latestId = undone.length ? undone[0][0] : null;
     const isNewArrival = seenSuggestionIds !== null && latestId && !seenSuggestionIds.has(latestId);
     seenSuggestionIds = new Set(Object.keys(data));
