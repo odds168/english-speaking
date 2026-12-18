@@ -48,6 +48,11 @@
   #roomScreen { display:flex; flex-direction:column; height:100%; }
   .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
   .my-role { flex:1; font-size:18px; font-weight:800; color:#0a403e; }
+  .conn-dot { width:10px; height:10px; border-radius:50%; background:#b45309; flex:none; }
+  .conn-dot.on { background:#2a9d8f; }
+  .conn-dot.off { background:#d62828; }
+  #toast { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); background:#0a403e; color:#f7f3e8; font-size:16px; font-weight:700; padding:10px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(10,64,62,.25); opacity:0; pointer-events:none; transition:opacity .25s; z-index:10; white-space:nowrap; max-width:92vw; }
+  #toast.show { opacity:1; }
   .room-bar h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
   .topic-head { display:flex; align-items:center; }
   .topic-head .hint { flex:1; }
@@ -111,6 +116,7 @@
 
   <section id="roomScreen" hidden>
     <div class="room-bar">
+      <span id="connDot" class="conn-dot" title="連線狀態" aria-label="連線狀態"></span>
       <span id="myRole" class="my-role"></span>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
@@ -142,6 +148,7 @@
         <button id="sendBtn" class="big" type="button">送出</button>
       </div>
     </div>
+    <div id="toast" aria-live="polite"></div>
   </section>
 </main>
 
@@ -406,15 +413,22 @@ try {
   const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
   if (saved.nickname) $("nickname").value = saved.nickname;
 } catch (e) {}
+let toastTimer = null;
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
 $("copyLinkBtn").addEventListener("click", async () => {
   const link = `${location.origin}${location.pathname}`;
   try {
     await navigator.clipboard.writeText(link);
-    $("copyLinkBtn").textContent = "✅ 連結已複製，貼到 LINE 吧";
+    showToast("✅ 連結已複製，貼到 LINE 吧");
   } catch {
     prompt("複製這個連結貼到 LINE：", link);
   }
-  setTimeout(() => { $("copyLinkBtn").textContent = "🔗"; }, 3000);
 });
 
 $("joinBtn").addEventListener("click", async () => {
@@ -439,7 +453,11 @@ $("joinBtn").addEventListener("click", async () => {
     $("joinBtn").disabled = true;
     const app = initializeApp(firebaseConfig);
     db = getDatabase(app);
-    uid = crypto.randomUUID();
+    try { uid = sessionStorage.getItem("englishSpeakingUid") || ""; } catch (e) {}
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(uid)) {
+      uid = crypto.randomUUID();
+      try { sessionStorage.setItem("englishSpeakingUid", uid); } catch (e) {}
+    }
 
     const memberRef = ref(db, `rooms/${room}/members/${uid}`);
     await onDisconnect(memberRef).remove();
@@ -460,9 +478,24 @@ $("joinBtn").addEventListener("click", async () => {
 });
 
 function listen() {
+  let wasConnected = null;
+  onValue(ref(db, ".info/connected"), (snap) => {
+    const on = snap.val() === true;
+    const dot = $("connDot");
+    dot.className = "conn-dot " + (on ? "on" : "off");
+    dot.title = on ? "已連線" : "連線中斷，重新連線中";
+    dot.setAttribute("aria-label", dot.title);
+    if (wasConnected === true && !on) showToast("⚠️ 連線中斷，正在重新連線…");
+    if (wasConnected === false && on) showToast("✅ 已重新連線");
+    wasConnected = on;
+  });
+
   onValue(ref(db, `rooms/${room}/members`), (snap) => {
     const members = snap.val() || {};
-    const entries = Object.entries(members);
+    const entries = Object.entries(members).sort((a, b) =>
+      ((a[1].role === "speaker" ? 0 : 1) - (b[1].role === "speaker" ? 0 : 1))
+      || ((a[0] === uid ? 0 : 1) - (b[0] === uid ? 0 : 1))
+      || String(a[1].name || "").localeCompare(String(b[1].name || "")));
     $("memberCount").textContent = `${entries.length} 人`;
     const box = $("members");
     box.replaceChildren();
@@ -547,12 +580,20 @@ $("shuffleBtn").addEventListener("click", async () => {
 });
 
 async function sendSuggestion() {
-  const text = $("suggestionInput").value.trim().slice(0, 200);
+  const input = $("suggestionInput");
+  const text = input.value.trim().slice(0, 200);
   if (!text || !db || role === "speaker") return;
-  await push(ref(db, `rooms/${room}/suggestions`), {
-    text, from: nickname, done: false, ts: Date.now()
-  });
-  $("suggestionInput").value = "";
+  input.value = "";
+  $("emojiPanel").hidden = true;
+  input.focus();
+  try {
+    await push(ref(db, `rooms/${room}/suggestions`), {
+      text, from: nickname, done: false, ts: Date.now()
+    });
+  } catch (e) {
+    if (!input.value) input.value = text;
+    showToast("⚠️ 送出失敗，請再試一次");
+  }
 }
 $("sendBtn").addEventListener("click", sendSuggestion);
 
@@ -574,7 +615,7 @@ $("emojiBtn").addEventListener("click", () => {
   emojiPanel.hidden = !emojiPanel.hidden;
 });
 $("suggestionInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") sendSuggestion();
+  if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) sendSuggestion();
 });
 </script>
 </body>
