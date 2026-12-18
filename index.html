@@ -78,9 +78,12 @@
   .input-row input { flex:1; min-width:0; font-size:19px; padding:12px; }
   .input-row .big { width:auto; min-height:52px; font-size:19px; padding:12px 18px; margin-top:0; white-space:nowrap; }
   @media (min-width:761px) {
-    #roomScreen { height:auto; }
-    .upper, .lower { margin-left:0; margin-right:0; }
-    #suggestions { max-height:50vh; }
+    /* iPad / PC：置中、滿版高度，上下分區跟手機一樣 */
+    main { max-width:900px; }
+    #roomScreen { height:100dvh; }
+    .topic-en { font-size:36px; }
+    #suggestions .suggestion .text { font-size:20px; }
+    .emoji-panel { grid-template-columns:repeat(12, 1fr); }
   }
   @media (max-width:560px) { .role-row { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
