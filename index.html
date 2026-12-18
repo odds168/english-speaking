@@ -51,6 +51,9 @@
   .topic-head { display:flex; align-items:center; }
   .topic-head .hint { flex:1; }
   .shuffle-tiny { min-height:28px; font-size:13px; font-weight:800; padding:4px 10px; background:#f7f3e8; color:#0a403e; }
+  .level-btn { opacity:.55; margin-right:4px; }
+  .level-btn.selected { opacity:1; box-shadow:0 0 0 2px #e9c46a; }
+  .topic-tag { font-size:14px; font-weight:800; color:#e9c46a; }
   .bar-btn { min-height:36px; font-size:14px; font-weight:800; padding:6px 10px; }
   .members-bar { display:flex; align-items:center; gap:6px; padding:6px 10px 0; overflow-x:auto; white-space:nowrap; }
   .members-bar .hint { font-size:14px; }
@@ -112,9 +115,16 @@
     <div class="card topic-card upper">
       <div class="topic-head">
         <div class="hint">🎙 Speaker 討論主題</div>
+        <span id="levelRow" hidden>
+          <button class="shuffle-tiny level-btn" data-level="all" type="button">全部</button>
+          <button class="shuffle-tiny level-btn" data-level="easy" type="button">Easy</button>
+          <button class="shuffle-tiny level-btn" data-level="medium" type="button">Medium</button>
+          <button class="shuffle-tiny level-btn" data-level="hard" type="button">Hard</button>
+        </span>
         <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換話題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
+      <div id="topicTag" class="topic-tag"></div>
     </div>
 
     <div class="card lower">
@@ -150,36 +160,106 @@ const firebaseConfig = {
 // =====================================================
 
 const TOPICS = [
-  ["What did you do last weekend?", "你上週末做了什麼？"],
-  ["Talk about a meal you really enjoyed.", "談一頓你很喜歡的餐點。"],
-  ["What is one small thing that makes you happy?", "什麼小事會讓你開心？"],
-  ["Describe your hometown.", "介紹你的家鄉。"],
-  ["What did you learn recently?", "你最近學到了什麼？"],
-  ["Talk about a trip you want to take.", "談一個你想去的旅行。"],
-  ["What is your morning routine?", "你早上的習慣是什麼？"],
-  ["Tell us about a good movie or TV show.", "介紹一部好看的電影或影集。"],
-  ["What kind of weather do you like?", "你喜歡什麼樣的天氣？"],
-  ["Talk about your favorite place to relax.", "談你最喜歡放鬆的地方。"],
-  ["What is something you want to do this year?", "你今年想完成什麼事？"],
-  ["Describe a person who helped you.", "介紹一位幫助過你的人。"],
-  ["What do you usually do after work or school?", "下班或放學後你通常做什麼？"],
-  ["Talk about a childhood memory.", "談一個童年回憶。"],
-  ["What food can you cook?", "你會煮什麼食物？"],
-  ["Tell us about your phone habits.", "談談你使用手機的習慣。"],
-  ["What makes a good friend?", "什麼樣的朋友是好朋友？"],
-  ["Talk about a place in Taiwan you recommend.", "推薦一個台灣的地方。"],
-  ["What is one thing you want to buy?", "你想買的一樣東西是什麼？"],
-  ["Describe your perfect day off.", "描述你理想的休假日。"],
-  ["What music do you listen to?", "你都聽什麼音樂？"],
-  ["Talk about exercise or walking.", "談運動或散步。"],
-  ["What is difficult about learning English?", "學英文最難的是什麼？"],
-  ["Tell us about a funny moment.", "分享一個好笑的時刻。"],
-  ["What did you eat today?", "你今天吃了什麼？"],
-  ["Talk about your family or people close to you.", "談你的家人或親近的人。"],
-  ["What would you do with one free week?", "如果有一週自由時間，你會做什麼？"],
-  ["Describe your room or home.", "介紹你的房間或家。"],
-  ["What is a skill you want to learn?", "你想學什麼技能？"],
-  ["Talk about a book, song, or story you remember.", "談一本書、一首歌或一個你記得的故事。"]
+  { en: "What did you do last weekend?", level: "easy" },
+  { en: "What is your favorite food?", level: "easy" },
+  { en: "Describe your hometown.", level: "easy" },
+  { en: "What do you usually do after work or school?", level: "easy" },
+  { en: "Talk about a meal you really enjoyed.", level: "easy" },
+  { en: "What is one small thing that makes you happy?", level: "easy" },
+  { en: "What did you learn recently?", level: "easy" },
+  { en: "Describe your perfect day off.", level: "easy" },
+  { en: "What is your favorite season? Why?", level: "easy" },
+  { en: "Talk about a good friend.", level: "easy" },
+  { en: "What music do you like?", level: "easy" },
+  { en: "What did you eat for breakfast today?", level: "easy" },
+  { en: "Describe your home.", level: "easy" },
+  { en: "What is your favorite place in Taiwan?", level: "easy" },
+  { en: "What do you do when it rains?", level: "easy" },
+  { en: "Talk about your family.", level: "easy" },
+  { en: "What is a hobby you enjoy?", level: "easy" },
+  { en: "What time do you usually wake up?", level: "easy" },
+  { en: "Describe a pet you have or want.", level: "easy" },
+  { en: "What is your favorite movie?", level: "easy" },
+  { en: "How do you go to work or school?", level: "easy" },
+  { en: "What did you do yesterday?", level: "easy" },
+  { en: "Talk about a trip you remember.", level: "easy" },
+  { en: "What is your favorite drink?", level: "easy" },
+  { en: "What makes you laugh?", level: "easy" },
+  { en: "Describe your best friend.", level: "easy" },
+  { en: "What do you like to do in the evening?", level: "easy" },
+  { en: "What is one thing you want to buy?", level: "easy" },
+  { en: "Talk about your childhood.", level: "easy" },
+  { en: "What sport do you like?", level: "easy" },
+  { en: "Talk about a place you want to visit and why.", level: "medium" },
+  { en: "What is a skill you want to learn?", level: "medium" },
+  { en: "Describe a problem you solved recently.", level: "medium" },
+  { en: "How has your life changed in the last five years?", level: "medium" },
+  { en: "What do you think makes a good leader?", level: "medium" },
+  { en: "Talk about a book or show that influenced you.", level: "medium" },
+  { en: "Is it better to live in a city or in the countryside? Why?", level: "medium" },
+  { en: "What would you do if you had one free month?", level: "medium" },
+  { en: "Describe a tradition in your family.", level: "medium" },
+  { en: "How do you stay healthy?", level: "medium" },
+  { en: "What is the hardest part of learning English?", level: "medium" },
+  { en: "Talk about a time you helped someone.", level: "medium" },
+  { en: "What job would you like to try for one day?", level: "medium" },
+  { en: "How do you save money?", level: "medium" },
+  { en: "What do you think about working from home?", level: "medium" },
+  { en: "Describe a memorable birthday.", level: "medium" },
+  { en: "What advice would you give to your younger self?", level: "medium" },
+  { en: "How do you deal with stress?", level: "medium" },
+  { en: "Talk about a technology you cannot live without.", level: "medium" },
+  { en: "What makes a good neighbor?", level: "medium" },
+  { en: "Is social media good or bad for friendships?", level: "medium" },
+  { en: "What would your dream house look like?", level: "medium" },
+  { en: "Talk about a mistake you learned from.", level: "medium" },
+  { en: "How do you choose what to watch or read?", level: "medium" },
+  { en: "What is more important: money or free time?", level: "medium" },
+  { en: "Describe a festival you enjoy.", level: "medium" },
+  { en: "What do you think about electric cars?", level: "medium" },
+  { en: "How can people protect the environment in daily life?", level: "medium" },
+  { en: "Talk about a person you admire.", level: "medium" },
+  { en: "What would you change about your city?", level: "medium" },
+  { en: "Should governments limit how much time children spend on social media?", level: "hard" },
+  { en: "Is artificial intelligence a threat to jobs, or a tool for workers?", level: "hard" },
+  { en: "How should cities prepare for an aging population?", level: "hard" },
+  { en: "Does money buy happiness? Explain your view with examples.", level: "hard" },
+  { en: "Should university education be free? Why or why not?", level: "hard" },
+  { en: "How can Taiwan attract more international tourists without harming local life?", level: "hard" },
+  { en: "Is remote work better for companies in the long run?", level: "hard" },
+  { en: "What are the risks and benefits of a cashless society?", level: "hard" },
+  { en: "Should people be allowed to work four days a week for the same pay?", level: "hard" },
+  { en: "How should we balance economic growth and environmental protection?", level: "hard" },
+  { en: "Is it ethical to use animals for medical research?", level: "hard" },
+  { en: "How will climate change affect food prices in the next twenty years?", level: "hard" },
+  { en: "Should voting be mandatory? Discuss both sides.", level: "hard" },
+  { en: "What makes a society fair? Give examples.", level: "hard" },
+  { en: "How should parents handle children's screen time?", level: "hard" },
+  { en: "Is space exploration worth the money?", level: "hard" },
+  { en: "How can small businesses compete with large online platforms?", level: "hard" },
+  { en: "Should the retirement age be raised as people live longer?", level: "hard" },
+  { en: "What role should the government play in people's health choices?", level: "hard" },
+  { en: "How does misinformation spread online, and how can we stop it?", level: "hard" },
+  { en: "Taiwan's central bank raised interest rates this week. How do higher rates affect your daily life?", level: "easy", news: true },
+  { en: "A new airport near Xiamen will open soon. Do you like traveling by plane?", level: "easy", news: true },
+  { en: "Many people plan to travel abroad during the Lunar New Year. Where would you go?", level: "easy", news: true },
+  { en: "Taiwan found its first local Zika virus case. How do you protect yourself from mosquitoes?", level: "easy", news: true },
+  { en: "Social welfare payments in Taiwan will increase. Is this good news for families?", level: "easy", news: true },
+  { en: "The video game GTA 6 is very popular around the world. Do you play video games?", level: "easy", news: true },
+  { en: "The US stock market rose strongly, led by AI chip companies. Do you invest in stocks?", level: "medium", news: true },
+  { en: "Taiwan and Japan signed an economic agreement on semiconductors and AI. Why is this important?", level: "medium", news: true },
+  { en: "Housing loan rules in Taiwan were loosened this week. Will house prices go up or down?", level: "medium", news: true },
+  { en: "Young people in China face a difficult job market. Is it also hard for young people in Taiwan?", level: "medium", news: true },
+  { en: "Taiwan received new F-16V fighter jets this week. How important is national defense spending?", level: "medium", news: true },
+  { en: "The UK announced a ten-year plan to reform the country. What reform does Taiwan need most?", level: "medium", news: true },
+  { en: "DeepSeek and other Chinese AI companies are in the news. How do you use AI in your life?", level: "medium", news: true },
+  { en: "Taiwan's currency has weakened because foreign investors sold stocks. How does the exchange rate affect you?", level: "medium", news: true },
+  { en: "US and Chinese leaders met again and discussed Taiwan. How should Taiwan respond to pressure from both sides?", level: "hard", news: true },
+  { en: "A US congressional report urges Taiwan to strengthen its self-defense. What should Taiwan prioritize?", level: "hard", news: true },
+  { en: "Some countries want trade agreements with Taiwan. How can Taiwan build resilient supply chains?", level: "hard", news: true },
+  { en: "Taiwan was not invited to the Interpol meeting again. How can Taiwan join more international organizations?", level: "hard", news: true },
+  { en: "Inflation may rise next year, so the central bank acted early. Was raising rates the right decision?", level: "hard", news: true },
+  { en: "Haiti received food aid from Taiwan. Should Taiwan spend more on foreign aid or on domestic needs?", level: "hard", news: true },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -197,6 +277,7 @@ function setRole(next) {
   $("switchBtn").textContent = "🔁 切換身份";
   $("myRole").textContent = role === "speaker" ? "🎙 你是 Speaker" : role === "listener" ? "🎧 你是 Listener" : "";
   $("shuffleBtn").hidden = role !== "speaker";
+  $("levelRow").hidden = role !== "speaker";
   // Speaker 不能輸入提示，只有 Listener 可以。
   $("inputRow").hidden = role === "speaker";
   // 清空提示只有 Speaker 能按。
@@ -209,10 +290,12 @@ function cleanRoomCode(value) {
   // Firebase 路徑不能含 . # $ [ ] /，統一只留英數字、-、_
   return value.trim().replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 40);
 }
+let topicLevel = "all"; // all / easy / medium / hard
 function randomTopic(exceptEn = "") {
-  const pool = TOPICS.filter(([en]) => en !== exceptEn);
-  const [en, zh] = pool[Math.floor(Math.random() * pool.length)];
-  return { en, zh, by: nickname, ts: Date.now() };
+  let pool = TOPICS.filter(t => t.en !== exceptEn && (topicLevel === "all" || t.level === topicLevel));
+  if (!pool.length) pool = TOPICS.filter(t => t.en !== exceptEn);
+  const t = pool[Math.floor(Math.random() * pool.length)];
+  return { en: t.en, level: t.level, news: !!t.news, by: nickname, ts: Date.now() };
 }
 
 // 記住上次的暱稱、房間代號和身分，下次打開不用重打。
@@ -293,6 +376,8 @@ function listen() {
     if (!topic) return;
     currentTopicEn = topic.en;
     $("topicEn").textContent = topic.en;
+    $("topicTag").textContent = topic.level
+      ? topic.level.toUpperCase() + (topic.news ? " · 時事" : "") : "";
   });
 
   let seenSuggestionIds = null;
@@ -349,6 +434,14 @@ $("switchBtn").addEventListener("click", async () => {
   if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
 });
 
+document.querySelectorAll(".level-btn").forEach(btn => {
+  if (btn.dataset.level === "all") btn.classList.add("selected");
+  btn.addEventListener("click", () => {
+    topicLevel = btn.dataset.level;
+    document.querySelectorAll(".level-btn").forEach(b =>
+      b.classList.toggle("selected", b === btn));
+  });
+});
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
   await set(ref(db, `rooms/${room}/topic`), randomTopic(currentTopicEn));
