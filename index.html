@@ -51,8 +51,6 @@
   .topic-head { display:flex; align-items:center; }
   .topic-head .hint { flex:1; }
   .shuffle-tiny { min-height:28px; font-size:13px; font-weight:800; padding:4px 10px; background:#f7f3e8; color:#0a403e; }
-  .level-btn { opacity:.55; margin-right:4px; }
-  .level-btn.selected { opacity:1; box-shadow:0 0 0 2px #e9c46a; }
   .topic-tag { font-size:14px; font-weight:800; color:#e9c46a; }
   .bar-btn { min-height:36px; font-size:14px; font-weight:800; padding:6px 10px; }
   .members-bar { display:flex; align-items:center; gap:6px; padding:6px 10px 0; overflow-x:auto; white-space:nowrap; }
@@ -117,12 +115,6 @@
     <div class="card topic-card upper">
       <div class="topic-head">
         <div class="hint">🎙 Speaker 討論主題</div>
-        <span id="levelRow" hidden>
-          <button class="shuffle-tiny level-btn" data-level="all" type="button">全部</button>
-          <button class="shuffle-tiny level-btn" data-level="easy" type="button">Easy</button>
-          <button class="shuffle-tiny level-btn" data-level="medium" type="button">Medium</button>
-          <button class="shuffle-tiny level-btn" data-level="hard" type="button">Hard</button>
-        </span>
         <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換話題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
@@ -280,7 +272,6 @@ function setRole(next) {
   $("switchBtn").textContent = "🔁 切換身份";
   $("myRole").textContent = role === "speaker" ? "🎙 你是 Speaker" : role === "listener" ? "🎧 你是 Listener" : "";
   $("shuffleBtn").hidden = role !== "speaker";
-  $("levelRow").hidden = role !== "speaker";
   // Speaker 不能輸入提示，只有 Listener 可以。
   $("inputRow").hidden = role === "speaker";
   // 清空提示只有 Speaker 能按。
@@ -293,10 +284,8 @@ function cleanRoomCode(value) {
   // Firebase 路徑不能含 . # $ [ ] /，統一只留英數字、-、_
   return value.trim().replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 40);
 }
-let topicLevel = "all"; // all / easy / medium / hard
 function randomTopic(exceptEn = "") {
-  let pool = TOPICS.filter(t => t.en !== exceptEn && (topicLevel === "all" || t.level === topicLevel));
-  if (!pool.length) pool = TOPICS.filter(t => t.en !== exceptEn);
+  const pool = TOPICS.filter(t => t.en !== exceptEn);
   const t = pool[Math.floor(Math.random() * pool.length)];
   return { en: t.en, level: t.level, news: !!t.news, by: nickname, ts: Date.now() };
 }
@@ -440,14 +429,6 @@ $("switchBtn").addEventListener("click", async () => {
   if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
 });
 
-document.querySelectorAll(".level-btn").forEach(btn => {
-  if (btn.dataset.level === "all") btn.classList.add("selected");
-  btn.addEventListener("click", () => {
-    topicLevel = btn.dataset.level;
-    document.querySelectorAll(".level-btn").forEach(b =>
-      b.classList.toggle("selected", b === btn));
-  });
-});
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
   if (!confirm("確定要切換話題嗎？")) return;
