@@ -207,6 +207,13 @@ function randomTopic(exceptEn = "") {
   return { en, zh, by: nickname, ts: Date.now() };
 }
 
+// 記住上次的暱稱、房間代號和身分，下次打開不用重打。
+try {
+  const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
+  if (saved.nickname) $("nickname").value = saved.nickname;
+  if (saved.room) $("roomCode").value = saved.room;
+  if (saved.role === "speaker" || saved.role === "listener") setRole(saved.role);
+} catch (e) {}
 const roomFromLink = new URLSearchParams(location.search).get("room");
 if (roomFromLink) $("roomCode").value = roomFromLink;
 $("copyLinkBtn").addEventListener("click", async () => {
@@ -227,6 +234,9 @@ $("joinBtn").addEventListener("click", async () => {
     $("joinError").textContent = "請輸入暱稱和房間代號。";
     return;
   }
+  try {
+    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role }));
+  } catch (e) {}
   if (firebaseConfig.apiKey.startsWith("PASTE_")) {
     $("joinError").textContent = "尚未貼上 Firebase 設定，還不能跨裝置同步。";
     return;
@@ -321,6 +331,9 @@ function listen() {
 $("switchBtn").addEventListener("click", async () => {
   // 允許多位 Speaker 同時存在：切換只改自己的角色，不影響別人。
   setRole(role === "speaker" ? "listener" : "speaker");
+  try {
+    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role }));
+  } catch (e) {}
   if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
 });
 
