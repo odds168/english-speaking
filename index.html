@@ -446,6 +446,7 @@ document.querySelectorAll(".level-btn").forEach(btn => {
 });
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
+  if (!confirm("確定要切換話題嗎？")) return;
   await set(ref(db, `rooms/${room}/topic`), randomTopic(currentTopicEn));
 });
 
