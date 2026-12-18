@@ -42,6 +42,26 @@
   .done-btn { min-height:56px; font-size:21px; font-weight:800; padding:12px 20px; margin-top:12px; background:#2a9d8f; color:#fff; }
   .error { color:#b91c1c; font-size:20px; font-weight:700; min-height:28px; }
   [hidden] { display:none !important; }
+  /* 手機上下兩部分：上半主題、下半 Listener 提示 */
+  main:has(#roomScreen:not([hidden])) { padding:0; }
+  #roomScreen { display:flex; flex-direction:column; height:100dvh; }
+  .room-bar { display:flex; align-items:center; gap:8px; padding:10px 12px 0; }
+  .room-bar h1 { font-size:20px; margin:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar-btn { min-height:44px; font-size:16px; font-weight:800; padding:8px 14px; }
+  .members-bar { padding:8px 12px 0; }
+  .members-bar .chip { font-size:15px; padding:5px 10px; }
+  .upper { flex:1 1 50%; display:flex; flex-direction:column; justify-content:center; margin:12px; margin-bottom:6px; overflow:auto; }
+  .lower { flex:1 1 50%; display:flex; flex-direction:column; margin:6px 12px 12px; padding:14px 16px; overflow:hidden; }
+  .lower h2 { margin:0 0 4px; font-size:22px; }
+  #suggestions { flex:1; overflow-y:auto; }
+  .input-row { display:flex; gap:8px; margin-top:10px; }
+  .input-row input { flex:1; min-width:0; font-size:19px; padding:12px; }
+  .input-row .big { width:auto; min-height:52px; font-size:19px; padding:12px 18px; margin-top:0; white-space:nowrap; }
+  @media (min-width:761px) {
+    #roomScreen { height:auto; }
+    .upper, .lower { margin-left:0; margin-right:0; }
+    #suggestions { max-height:50vh; }
+  }
   @media (max-width:560px) { .role-row { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
@@ -67,34 +87,31 @@
   </section>
 
   <section id="roomScreen" hidden>
-    <h1 id="roomTitle"></h1>
-    <button id="switchBtn" class="big switch" type="button"></button>
-    <button id="copyLinkBtn" class="big copy-link" type="button">🔗 複製連結（貼到 LINE）</button>
-
-    <div class="card">
-      <h2 id="memberCount">房間裡有 0 人</h2>
+    <div class="room-bar">
+      <h1 id="roomTitle"></h1>
+      <button id="switchBtn" class="bar-btn switch" type="button"></button>
+      <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗 複製連結</button>
+    </div>
+    <div class="members-bar">
+      <span id="memberCount" class="hint"></span>
       <div id="members" class="members"></div>
     </div>
 
-    <div class="card">
-      <h2>Listener 的建議 <span id="suggestCount" class="suggest-count"></span></h2>
-      <p class="hint">最新建議在最上面，黃色框起來的就是最新一則。</p>
-      <div id="suggestions"><p class="hint">還沒有建議。</p></div>
-    </div>
-
-    <div class="card topic-card">
-      <div class="hint">目前話題</div>
+    <div class="card topic-card upper">
+      <div class="hint">🎙 Speaker 討論主題</div>
       <div id="topicEn" class="topic-en">Loading…</div>
       <div id="topicZh" class="topic-zh"></div>
       <button id="shuffleBtn" class="big" type="button" hidden>🔀 換話題</button>
       <p id="topicHint" class="hint" hidden>只有 🎙 Speaker 能換主話題，你可以在下方提供建議。</p>
     </div>
 
-    <div class="card">
-      <h2>提供建議</h2>
-      <p class="hint">自己輸入問題，或指定一句話請 Speaker 說。</p>
-      <input id="suggestionInput" type="text" maxlength="200" placeholder="例如：Please say: I had a busy day.">
-      <button id="sendBtn" class="big" type="button">送出建議</button>
+    <div class="card lower">
+      <h2>🎧 Listener 提示 <span id="suggestCount" class="suggest-count"></span></h2>
+      <div id="suggestions"><p class="hint">還沒有提示。</p></div>
+      <div class="input-row">
+        <input id="suggestionInput" type="text" maxlength="200" placeholder="輸入提示或指定句子…">
+        <button id="sendBtn" class="big" type="button">送出</button>
+      </div>
     </div>
   </section>
 </main>
