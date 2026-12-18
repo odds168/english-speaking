@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英文口說輔助畫面</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; background:#f4f1e8; color:#173b38; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:clamp(28px,6vw,40px); margin:12px 0 20px; color:#0a403e; }
+  h2 { color:#0a403e; }
+  .card { background:#fffdf7; border:1px solid #d8e6df; border-radius:24px; padding:20px; margin:16px 0; box-shadow:0 8px 24px rgba(10,64,62,.08); }
+  .topic-card { background:#0e5a56; border-color:#0a403e; color:#f7f3e8; }
+  .topic-card .hint { color:#cfe8df; }
+  label { display:block; font-size:20px; font-weight:700; margin:16px 0 8px; }
+  input[type="text"] { width:100%; font-size:22px; padding:16px; border:2px solid #b9d2c9; border-radius:16px; background:#fff; color:#173b38; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:999px; }
+  .big { width:100%; min-height:64px; font-size:24px; font-weight:800; padding:16px; margin-top:16px; background:#0e5a56; color:#fff; }
+  .topic-card .big { background:#f7f3e8; color:#0a403e; }
+  .role-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .role { min-height:72px; font-size:24px; font-weight:800; background:#e3efe9; color:#173b38; }
+  .role.selected { background:#0a403e; color:#fff; }
+  .switch { background:#e9c46a; color:#173b38; }
+  .copy-link { background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
+  .topic-en { font-family: Georgia, "Times New Roman", serif; font-size:clamp(30px,7vw,46px); font-weight:700; line-height:1.25; margin:8px 0; }
+  .topic-zh { font-size:24px; color:#cfe8df; }
+  .hint { font-size:20px; color:#4d6b66; line-height:1.5; }
+  .members { display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { font-size:20px; font-weight:700; background:#dff0e8; color:#0a403e; border-radius:999px; padding:10px 16px; }
+  .suggestion { border:1px solid #d8e6df; border-radius:18px; padding:16px; margin:12px 0; background:#fff; }
+  .suggestion .text { font-size:28px; font-weight:750; line-height:1.35; overflow-wrap:anywhere; }
+  .suggestion .from { font-size:18px; color:#6b857f; margin-top:6px; }
+  .suggestion.done { opacity:.55; }
+  .suggestion.done .text { text-decoration:line-through; }
+  .suggestion.latest { border:3px solid #e9c46a; background:#fff8e1; box-shadow:0 8px 24px rgba(233,196,106,.35); }
+  .suggestion.latest .text { font-size:34px; }
+  .new-badge { display:inline-block; background:#d62828; color:#fff; font-size:18px; font-weight:800; border-radius:999px; padding:4px 14px; margin-bottom:10px; }
+  @keyframes flashNew { 0%,100% { background:#fff8e1; } 50% { background:#ffe082; } }
+  .suggestion.flash { animation:flashNew .6s ease-in-out 4; }
+  .suggest-count { font-size:20px; font-weight:800; color:#b45309; }
+  .done-btn { min-height:56px; font-size:21px; font-weight:800; padding:12px 20px; margin-top:12px; background:#2a9d8f; color:#fff; }
+  .error { color:#b91c1c; font-size:20px; font-weight:700; min-height:28px; }
+  [hidden] { display:none !important; }
+  @media (max-width:560px) { .role-row { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="joinScreen">
+    <h1>英文口說輔助畫面</h1>
+    <div class="card">
+      <p class="hint">聊天和語音在 LINE。這裡只給 Speaker 話題，讓 Listener 提供建議。</p>
+      <label for="nickname">暱稱</label>
+      <input id="nickname" type="text" maxlength="30" autocomplete="nickname" placeholder="例如：Wu">
+      <label for="roomCode">房間代號</label>
+      <input id="roomCode" type="text" maxlength="40" placeholder="大家輸入同一個代號">
+      <label>我是</label>
+      <div class="role-row">
+        <button id="pickSpeaker" class="role" type="button">🎙 Speaker</button>
+        <button id="pickListener" class="role selected" type="button">🎧 Listener</button>
+      </div>
+      <button id="joinBtn" class="big" type="button">進入</button>
+      <p id="joinError" class="error"></p>
+    </div>
+  </section>
+
+  <section id="roomScreen" hidden>
+    <h1 id="roomTitle"></h1>
+    <button id="switchBtn" class="big switch" type="button"></button>
+    <button id="copyLinkBtn" class="big copy-link" type="button">🔗 複製連結（貼到 LINE）</button>
+
+    <div class="card">
+      <h2 id="memberCount">房間裡有 0 人</h2>
+      <div id="members" class="members"></div>
+    </div>
+
+    <div class="card">
+      <h2>Listener 的建議 <span id="suggestCount" class="suggest-count"></span></h2>
+      <p class="hint">最新建議在最上面，黃色框起來的就是最新一則。</p>
+      <div id="suggestions"><p class="hint">還沒有建議。</p></div>
+    </div>
+
+    <div class="card topic-card">
+      <div class="hint">目前話題</div>
+      <div id="topicEn" class="topic-en">Loading…</div>
+      <div id="topicZh" class="topic-zh"></div>
+      <button id="shuffleBtn" class="big" type="button" hidden>🔀 換話題</button>
+      <p id="topicHint" class="hint" hidden>只有 🎙 Speaker 能換主話題，你可以在下方提供建議。</p>
+    </div>
+
+    <div class="card">
+      <h2>提供建議</h2>
+      <p class="hint">自己輸入問題，或指定一句話請 Speaker 說。</p>
+      <input id="suggestionInput" type="text" maxlength="200" placeholder="例如：Please say: I had a busy day.">
+      <button id="sendBtn" class="big" type="button">送出建議</button>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getDatabase, ref, set, update, push, onValue, onDisconnect, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+// ===== 只改這裡：貼上 Firebase 專案的 firebaseConfig =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDKlYPDUG25iu5eJWl6Ky1KuylTerp97ck",
+  authDomain: "muse-6982b.firebaseapp.com",
+  databaseURL: "https://muse-6982b-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "muse-6982b",
+  storageBucket: "muse-6982b.firebasestorage.app",
+  messagingSenderId: "75274310926",
+  appId: "1:75274310926:web:fcd8416c7c53ba2803f35f"
+};
+// =====================================================
+
+const TOPICS = [
+  ["What did you do last weekend?", "你上週末做了什麼？"],
+  ["Talk about a meal you really enjoyed.", "談一頓你很喜歡的餐點。"],
+  ["What is one small thing that makes you happy?", "什麼小事會讓你開心？"],
+  ["Describe your hometown.", "介紹你的家鄉。"],
+  ["What did you learn recently?", "你最近學到了什麼？"],
+  ["Talk about a trip you want to take.", "談一個你想去的旅行。"],
+  ["What is your morning routine?", "你早上的習慣是什麼？"],
+  ["Tell us about a good movie or TV show.", "介紹一部好看的電影或影集。"],
+  ["What kind of weather do you like?", "你喜歡什麼樣的天氣？"],
+  ["Talk about your favorite place to relax.", "談你最喜歡放鬆的地方。"],
+  ["What is something you want to do this year?", "你今年想完成什麼事？"],
+  ["Describe a person who helped you.", "介紹一位幫助過你的人。"],
+  ["What do you usually do after work or school?", "下班或放學後你通常做什麼？"],
+  ["Talk about a childhood memory.", "談一個童年回憶。"],
+  ["What food can you cook?", "你會煮什麼食物？"],
+  ["Tell us about your phone habits.", "談談你使用手機的習慣。"],
+  ["What makes a good friend?", "什麼樣的朋友是好朋友？"],
+  ["Talk about a place in Taiwan you recommend.", "推薦一個台灣的地方。"],
+  ["What is one thing you want to buy?", "你想買的一樣東西是什麼？"],
+  ["Describe your perfect day off.", "描述你理想的休假日。"],
+  ["What music do you listen to?", "你都聽什麼音樂？"],
+  ["Talk about exercise or walking.", "談運動或散步。"],
+  ["What is difficult about learning English?", "學英文最難的是什麼？"],
+  ["Tell us about a funny moment.", "分享一個好笑的時刻。"],
+  ["What did you eat today?", "你今天吃了什麼？"],
+  ["Talk about your family or people close to you.", "談你的家人或親近的人。"],
+  ["What would you do with one free week?", "如果有一週自由時間，你會做什麼？"],
+  ["Describe your room or home.", "介紹你的房間或家。"],
+  ["What is a skill you want to learn?", "你想學什麼技能？"],
+  ["Talk about a book, song, or story you remember.", "談一本書、一首歌或一個你記得的故事。"]
+];
+
+const $ = (id) => document.getElementById(id);
+let role = "listener";
+let room = "";
+let nickname = "";
+let uid = "";
+let db = null;
+let currentTopicEn = "";
+
+function setRole(next) {
+  role = next;
+  $("pickSpeaker").classList.toggle("selected", role === "speaker");
+  $("pickListener").classList.toggle("selected", role === "listener");
+  $("switchBtn").textContent = role === "speaker" ? "🔁 切換成 Listener" : "🔁 切換成 Speaker";
+  $("shuffleBtn").hidden = role !== "speaker";
+  $("topicHint").hidden = role === "speaker";
+}
+$("pickSpeaker").addEventListener("click", () => setRole("speaker"));
+$("pickListener").addEventListener("click", () => setRole("listener"));
+
+function cleanRoomCode(value) {
+  // Firebase 路徑不能含 . # $ [ ] /，統一只留英數字、-、_
+  return value.trim().replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 40);
+}
+function randomTopic(exceptEn = "") {
+  const pool = TOPICS.filter(([en]) => en !== exceptEn);
+  const [en, zh] = pool[Math.floor(Math.random() * pool.length)];
+  return { en, zh, by: nickname, ts: Date.now() };
+}
+
+const roomFromLink = new URLSearchParams(location.search).get("room");
+if (roomFromLink) $("roomCode").value = roomFromLink;
+$("copyLinkBtn").addEventListener("click", async () => {
+  const link = `${location.origin}${location.pathname}?room=${encodeURIComponent(room)}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    $("copyLinkBtn").textContent = "✅ 連結已複製，貼到 LINE 吧";
+  } catch {
+    prompt("複製這個連結貼到 LINE：", link);
+  }
+  setTimeout(() => { $("copyLinkBtn").textContent = "🔗 複製連結（貼到 LINE）"; }, 3000);
+});
+
+$("joinBtn").addEventListener("click", async () => {
+  nickname = $("nickname").value.trim().slice(0, 30);
+  room = cleanRoomCode($("roomCode").value);
+  if (!nickname || !room) {
+    $("joinError").textContent = "請輸入暱稱和房間代號。";
+    return;
+  }
+  if (firebaseConfig.apiKey.startsWith("PASTE_")) {
+    $("joinError").textContent = "尚未貼上 Firebase 設定，還不能跨裝置同步。";
+    return;
+  }
+  try {
+    $("joinBtn").disabled = true;
+    const app = initializeApp(firebaseConfig);
+    db = getDatabase(app);
+    uid = crypto.randomUUID();
+
+    const memberRef = ref(db, `rooms/${room}/members/${uid}`);
+    await onDisconnect(memberRef).remove();
+    await set(memberRef, { name: nickname, role, ts: Date.now() });
+
+    // 房間還沒有話題時，放第一個話題；之後只有 Speaker 能換。
+    await runTransaction(ref(db, `rooms/${room}/topic`), (current) => current || randomTopic());
+
+    $("joinScreen").hidden = true;
+    $("roomScreen").hidden = false;
+    $("roomTitle").textContent = `房間：${room}`;
+    setRole(role);
+    listen();
+  } catch (err) {
+    console.error(err);
+    $("joinError").textContent = "連不上即時資料庫，請檢查 Firebase 設定和資料庫規則。";
+    $("joinBtn").disabled = false;
+  }
+});
+
+function listen() {
+  onValue(ref(db, `rooms/${room}/members`), (snap) => {
+    const members = snap.val() || {};
+    const entries = Object.entries(members);
+    $("memberCount").textContent = `房間裡有 ${entries.length} 人`;
+    const box = $("members");
+    box.replaceChildren();
+    for (const [id, member] of entries) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = `${member.role === "speaker" ? "🎙" : "🎧"} ${member.name}${id === uid ? "（你）" : ""}`;
+      box.append(chip);
+    }
+  });
+
+  onValue(ref(db, `rooms/${room}/topic`), (snap) => {
+    const topic = snap.val();
+    if (!topic) return;
+    currentTopicEn = topic.en;
+    $("topicEn").textContent = topic.en;
+    $("topicZh").textContent = topic.zh || "";
+  });
+
+  let seenSuggestionIds = null;
+  onValue(ref(db, `rooms/${room}/suggestions`), (snap) => {
+    const data = snap.val() || {};
+    // 未完成的在前、最新的在最上面，Speaker 一眼看到最新建議。
+    const items = Object.entries(data).sort((a, b) =>
+      (a[1].done - b[1].done) || ((b[1].ts || 0) - (a[1].ts || 0)));
+    const undone = items.filter(([, item]) => !item.done);
+    $("suggestCount").textContent = undone.length ? `（${undone.length} 則待說）` : "";
+    const latestId = undone.length ? undone[0][0] : null;
+    const isNewArrival = seenSuggestionIds !== null && latestId && !seenSuggestionIds.has(latestId);
+    seenSuggestionIds = new Set(Object.keys(data));
+    if (isNewArrival && navigator.vibrate) navigator.vibrate(200);
+    const box = $("suggestions");
+    box.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "hint";
+      empty.textContent = "還沒有建議。";
+      box.append(empty);
+    }
+    for (const [id, item] of items) {
+      const card = document.createElement("div");
+      card.className = "suggestion" + (item.done ? " done" : "")
+        + (id === latestId ? " latest" : "")
+        + (id === latestId && isNewArrival ? " flash" : "");
+      if (id === latestId) {
+        const badge = document.createElement("span");
+        badge.className = "new-badge";
+        badge.textContent = "🔔 最新建議";
+        card.append(badge);
+      }
+      const text = document.createElement("div");
+      text.className = "text";
+      text.textContent = item.text;
+      const from = document.createElement("div");
+      from.className = "from";
+      from.textContent = `來自 ${item.from}`;
+      const btn = document.createElement("button");
+      btn.className = "done-btn";
+      btn.type = "button";
+      btn.textContent = item.done ? "取消完成" : "說完了 ✓";
+      btn.addEventListener("click", () =>
+        update(ref(db, `rooms/${room}/suggestions/${id}`), { done: !item.done }));
+      card.append(text, from, btn);
+      box.append(card);
+    }
+  });
+}
+
+$("switchBtn").addEventListener("click", async () => {
+  // 允許多位 Speaker 同時存在：切換只改自己的角色，不影響別人。
+  setRole(role === "speaker" ? "listener" : "speaker");
+  if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
+});
+
+$("shuffleBtn").addEventListener("click", async () => {
+  if (role !== "speaker" || !db) return;
+  await set(ref(db, `rooms/${room}/topic`), randomTopic(currentTopicEn));
+});
+
+async function sendSuggestion() {
+  const text = $("suggestionInput").value.trim().slice(0, 200);
+  if (!text || !db) return;
+  await push(ref(db, `rooms/${room}/suggestions`), {
+    text, from: nickname, done: false, ts: Date.now()
+  });
+  $("suggestionInput").value = "";
+}
+$("sendBtn").addEventListener("click", sendSuggestion);
+$("suggestionInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendSuggestion();
+});
+</script>
+</body>
+</html>
