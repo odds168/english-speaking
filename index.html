@@ -85,6 +85,14 @@
   .emoji-panel button { font-size:26px; min-height:44px; background:transparent; }
   .input-row input { flex:1; min-width:0; font-size:19px; padding:12px; }
   .input-row .big { width:auto; min-height:52px; font-size:19px; padding:12px 18px; margin-top:0; white-space:nowrap; }
+  #topicPanel { position:fixed; inset:0; background:#f4f1e8; z-index:20; display:flex; flex-direction:column; }
+  .topic-panel-head { display:flex; align-items:center; padding:12px 16px 4px; }
+  .topic-panel-head h2 { flex:1; margin:0; font-size:20px; }
+  .topic-close { min-height:36px; font-size:16px; font-weight:800; padding:6px 14px; background:#0e5a56; color:#fff; }
+  #topicList { flex:1; overflow-y:auto; padding:4px 16px 24px; }
+  #topicList h3 { margin:16px 0 8px; font-size:16px; color:#0a403e; }
+  .topic-item { display:block; width:100%; text-align:left; font-size:17px; line-height:1.4; background:#fffdf7; color:#173b38; border:1px solid #d8e6df; border-radius:14px; padding:12px 14px; margin:8px 0; }
+  .topic-item.current { border:3px solid #0e5a56; background:#dff0e8; font-weight:700; }
   @media (min-width:761px) {
     /* iPad / PC：置中、滿版高度，上下分區跟手機一樣 */
     main { max-width:900px; }
@@ -129,10 +137,10 @@
     <div class="card topic-card upper">
       <div class="topic-head">
         <div class="hint">🎙 Speaker 討論主題</div>
+        <button id="topicListBtn" class="shuffle-tiny" type="button" hidden>📋 題目</button>
         <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換話題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
-      <div id="topicTag" class="topic-tag"></div>
     </div>
 
     <div class="card lower">
@@ -149,6 +157,13 @@
       </div>
     </div>
     <div id="toast" aria-live="polite"></div>
+    <div id="topicPanel" hidden>
+      <div class="topic-panel-head">
+        <h2>📋 全部題目（50）</h2>
+        <button id="topicCloseBtn" class="topic-close" type="button">✕ 關閉</button>
+      </div>
+      <div id="topicList"></div>
+    </div>
   </section>
 </main>
 
@@ -171,206 +186,56 @@ const firebaseConfig = {
 // =====================================================
 
 const TOPICS = [
-  { en: "What did you do last weekend?", level: "easy" },
-  { en: "What is your favorite food?", level: "easy" },
-  { en: "Describe your hometown.", level: "easy" },
-  { en: "What do you usually do after work or school?", level: "easy" },
-  { en: "Talk about a meal you really enjoyed.", level: "easy" },
-  { en: "What is one small thing that makes you happy?", level: "easy" },
-  { en: "What did you learn recently?", level: "easy" },
-  { en: "Describe your perfect day off.", level: "easy" },
-  { en: "What is your favorite season? Why?", level: "easy" },
-  { en: "Talk about a good friend.", level: "easy" },
-  { en: "What music do you like?", level: "easy" },
-  { en: "What did you eat for breakfast today?", level: "easy" },
-  { en: "Describe your home.", level: "easy" },
-  { en: "What is your favorite place in Taiwan?", level: "easy" },
-  { en: "What do you do when it rains?", level: "easy" },
-  { en: "Talk about your family.", level: "easy" },
-  { en: "What is a hobby you enjoy?", level: "easy" },
-  { en: "What time do you usually wake up?", level: "easy" },
-  { en: "Describe a pet you have or want.", level: "easy" },
-  { en: "What is your favorite movie?", level: "easy" },
-  { en: "How do you go to work or school?", level: "easy" },
-  { en: "What did you do yesterday?", level: "easy" },
-  { en: "Talk about a trip you remember.", level: "easy" },
-  { en: "What is your favorite drink?", level: "easy" },
-  { en: "What makes you laugh?", level: "easy" },
-  { en: "Describe your best friend.", level: "easy" },
-  { en: "What do you like to do in the evening?", level: "easy" },
-  { en: "What is one thing you want to buy?", level: "easy" },
-  { en: "Talk about your childhood.", level: "easy" },
-  { en: "What sport do you like?", level: "easy" },
-  { en: "What is your favorite snack?", level: "easy" },
-  { en: "How was your day today?", level: "easy" },
-  { en: "What do you do on holidays?", level: "easy" },
-  { en: "Describe the weather you like.", level: "easy" },
-  { en: "What is something you are good at?", level: "easy" },
-  { en: "What is the best gift you have ever received?", level: "easy" },
-  { en: "Describe a place where you feel relaxed.", level: "easy" },
-  { en: "Talk about a teacher who helped you.", level: "easy" },
-  { en: "What is your favorite way to spend a rainy day?", level: "easy" },
-  { en: "Describe your dream job.", level: "easy" },
-  { en: "What is one habit you want to change?", level: "easy" },
-  { en: "What do you usually do on your birthday?", level: "easy" },
-  { en: "Describe a beautiful place in nature.", level: "easy" },
-  { en: "Talk about your favorite restaurant.", level: "easy" },
-  { en: "What is the most useful thing you own?", level: "easy" },
-  { en: "Describe a person who makes you laugh.", level: "easy" },
-  { en: "Talk about a movie you can watch many times.", level: "easy" },
-  { en: "What is your favorite time of day?", level: "easy" },
-  { en: "What do you do when you cannot sleep?", level: "easy" },
-  { en: "Describe your ideal weekend.", level: "easy" },
-  { en: "AI agents can now do tasks for you. What task would you give an AI agent?", level: "medium", news: true },
-  { en: "Some companies cut jobs and use AI instead. Is this good or bad?", level: "medium", news: true },
-  { en: "One-person companies run by AI tools are popular. Would you start one?", level: "medium", news: true },
-  { en: "Handmade things are popular again because AI products look the same. Do you like handmade things?", level: "medium", news: true },
-  { en: "Short videos are everywhere. Do you watch them? Why?", level: "medium", news: true },
-  { en: "AI can make videos in seconds. Can you tell real videos from AI videos?", level: "medium", news: true },
-  { en: "People use AI to write emails and reports. What should people still do themselves?", level: "medium", news: true },
-  { en: "Taiwan chips are famous in the world. How does this affect your life?", level: "medium", news: true },
-  { en: "Electric cars and scooters are more common. Would you buy one?", level: "medium", news: true },
-  { en: "Food delivery apps changed how people eat. How often do you order delivery?", level: "medium", news: true },
-  { en: "Many young people do not want children. What are the reasons?", level: "medium", news: true },
-  { en: "House prices are high in big cities. Should young people buy or rent?", level: "medium", news: true },
-  { en: "Working from home is still popular. Do you like it?", level: "medium", news: true },
-  { en: "People from Taiwan travel to Japan very often. Why is Japan so popular?", level: "medium", news: true },
-  { en: "Night markets are famous in Taiwan. What is your favorite night market food?", level: "medium", news: true },
-  { en: "Convenience stores in Taiwan do almost everything. What do you use them for?", level: "medium", news: true },
-  { en: "Mobile payment is replacing cash. Do you still carry cash?", level: "medium", news: true },
-  { en: "Big online sales like Double 11 are huge. Did you buy anything?", level: "medium", news: true },
-  { en: "Livestream shopping is popular. Have you bought something from a livestream?", level: "medium", news: true },
-  { en: "Running and fitness events are trendy. Do you exercise often?", level: "medium", news: true },
-  { en: "Coffee culture is growing in Taiwan. How much coffee do you drink?", level: "medium", news: true },
-  { en: "Bubble tea is famous in the world. What is your favorite drink shop?", level: "medium", news: true },
-  { en: "People care more about mental health now. How do you relax your mind?", level: "medium", news: true },
-  { en: "Good sleep is a hot topic. Do you sleep well?", level: "medium", news: true },
-  { en: "Many people use smartwatches for health. Is the data useful?", level: "medium", news: true },
-  { en: "AI chatbots help people learn English. Have you tried it?", level: "medium", news: true },
-  { en: "Podcasts are popular in Taiwan. What do you listen to?", level: "medium", news: true },
-  { en: "Camping became trendy. Do you like camping?", level: "medium", news: true },
-  { en: "Some people keep pets instead of having children. What do you think?", level: "medium", news: true },
-  { en: "Second-hand shopping is growing. Would you buy used clothes?", level: "medium", news: true },
-  { en: "Fast fashion is cheap but bad for nature. How do you choose clothes?", level: "medium", news: true },
-  { en: "Plant-based food is more popular. Have you tried it?", level: "medium", news: true },
-  { en: "People worry about food safety. How do you choose safe food?", level: "medium", news: true },
-  { en: "Scam messages are everywhere. How do you protect yourself?", level: "medium", news: true },
-  { en: "Influencers affect what people buy. Do you follow any?", level: "medium", news: true },
-  { en: "Korean dramas and music are popular in Taiwan. Do you watch or listen?", level: "medium", news: true },
-  { en: "Baseball is very popular in Taiwan. Do you watch games?", level: "medium", news: true },
-  { en: "Marathons attract many people. Would you join one?", level: "medium", news: true },
-  { en: "Translation apps help when traveling. Is learning languages still important?", level: "medium", news: true },
-  { en: "Smart home devices are common now. What would you automate at home?", level: "medium", news: true },
-  { en: "Robot cleaners save time. Which home machine helps you most?", level: "medium", news: true },
-  { en: "People talk about work-life balance more now. Is your life balanced?", level: "medium", news: true },
-  { en: "Quiet quitting is a popular idea. What do you think about it?", level: "medium", news: true },
-  { en: "Side jobs are common now. Would you like a side job?", level: "medium", news: true },
-  { en: "ETF investing is popular with young people. How do you invest?", level: "medium", news: true },
-  { en: "Crypto prices go up and down a lot. Would you invest in it?", level: "medium", news: true },
-  { en: "Summers are hotter and rain is heavier. How do you prepare?", level: "medium", news: true },
-  { en: "Saving water and power is important. What do you do at home?", level: "medium", news: true },
-  { en: "Recycling rules in Taiwan are strict. Are they easy to follow?", level: "medium", news: true },
-  { en: "People share their lives online every day. How much do you share?", level: "medium", news: true },
-  { en: "Taiwan raised interest rates this week. How do higher rates affect you?", level: "medium", news: true },
-  { en: "A new airport near Xiamen will open soon. Do you like traveling by plane?", level: "medium", news: true },
-  { en: "Many people travel abroad at Lunar New Year. Where would you go?", level: "medium", news: true },
-  { en: "Taiwan found a local Zika case. How do you protect yourself from mosquitoes?", level: "medium", news: true },
-  { en: "Welfare payments in Taiwan will increase. Is this good for families?", level: "medium", news: true },
-  { en: "The game GTA 6 is popular in the world. Do you play video games?", level: "medium", news: true },
-  { en: "The US stock market rose, led by AI chip companies. Do you invest in stocks?", level: "medium", news: true },
-  { en: "Taiwan and Japan signed a chip and AI agreement. Why is it important?", level: "medium", news: true },
-  { en: "Housing loan rules were loosened. Will house prices go up or down?", level: "medium", news: true },
-  { en: "Young people in China face a hard job market. Is it hard in Taiwan too?", level: "medium", news: true },
-  { en: "Taiwan got new F-16V jets this week. How important is defense spending?", level: "medium", news: true },
-  { en: "The UK made a ten-year reform plan. What reform does Taiwan need most?", level: "medium", news: true },
-  { en: "Chinese AI companies are in the news. How do you use AI in your life?", level: "medium", news: true },
-  { en: "Taiwan money became weaker this year. How does the exchange rate affect you?", level: "medium", news: true },
-  { en: "US and Chinese leaders met and talked about Taiwan. How should Taiwan respond?", level: "medium", news: true },
-  { en: "A US report says Taiwan must be stronger in defense. What should Taiwan do first?", level: "medium", news: true },
-  { en: "More countries want trade deals with Taiwan. How can Taiwan keep supply chains safe?", level: "medium", news: true },
-  { en: "Taiwan was not invited to the Interpol meeting. How can Taiwan join more world groups?", level: "medium", news: true },
-  { en: "Prices may rise next year. Was raising interest rates the right choice?", level: "medium", news: true },
-  { en: "Taiwan gave food aid to Haiti. Should Taiwan spend more on aid or at home?", level: "medium", news: true },
-  { en: "AI models keep learning after they are released. Is that safe?", level: "medium", news: true },
-  { en: "Most new code may be written by AI soon. What will programmers do?", level: "medium", news: true },
-  { en: "People make short dramas with AI now. Would you watch them?", level: "medium", news: true },
-  { en: "Handmade food sells well online. Why do people trust handmade food?", level: "medium", news: true },
-  { en: "City life is busy and noisy. Where do you find quiet time?", level: "medium", news: true },
-  { en: "People order food, taxis, and tickets by phone. What do you still do in person?", level: "medium", news: true },
-  { en: "Online classes are common. Do you learn better online or in a classroom?", level: "medium", news: true },
-  { en: "People use AI to make pictures and music. Is that real art?", level: "medium", news: true },
-  { en: "Electric buses are on the roads now. Do you like riding them?", level: "medium", news: true },
-  { en: "Shared bikes are in many cities. Do you use them?", level: "medium", news: true },
-  { en: "People work in cafes with laptops. Do you like working in a cafe?", level: "medium", news: true },
-  { en: "Travel photos on social media make people want to travel. Does it affect you?", level: "medium", news: true },
-  { en: "Cheap flights make travel easy. Where was your last trip?", level: "medium", news: true },
-  { en: "People buy health food and vitamins. Do they really help?", level: "medium", news: true },
-  { en: "Gyms are open 24 hours now. When do you like to exercise?", level: "medium", news: true },
-  { en: "People track steps every day. How many steps do you walk?", level: "medium", news: true },
-  { en: "Online banking is normal now. Do you still go to a bank?", level: "medium", news: true },
-  { en: "People use voice messages instead of typing. Which do you prefer?", level: "medium", news: true },
-  { en: "Video calls replaced many meetings. Do you like video meetings?", level: "medium", news: true },
-  { en: "People learn from YouTube every day. What did you learn from it?", level: "medium", news: true },
-  { en: "Online games connect friends around the world. Do you play with friends?", level: "medium", news: true },
-  { en: "People sell old things online. Have you sold anything?", level: "medium", news: true },
-  { en: "Renting instead of buying is trendy. What would you rent?", level: "medium", news: true },
-  { en: "Small apartments are common in cities. Could you live in a tiny home?", level: "medium", news: true },
-  { en: "People grow plants at home for fun. Do you have plants?", level: "medium", news: true },
-  { en: "Home cooking became popular again. What can you cook well?", level: "medium", news: true },
-  { en: "People read news on phones, not papers. Where do you get news?", level: "medium", news: true },
-  { en: "Weather apps tell us rain by the hour. Do you check them often?", level: "medium", news: true },
-  { en: "People use maps for everything now. Can you read a paper map?", level: "medium", news: true },
-  { en: "AI translation is almost instant now. Will interpreters still be needed?", level: "medium", news: true },
-  { en: "Global warming makes summers hotter. What should governments do first?", level: "hard" },
-  { en: "AI may change most jobs in ten years. How should workers prepare?", level: "hard" },
-  { en: "Effective altruism says we should help where help does the most good. Do you agree?", level: "hard" },
-  { en: "The US limits chip sales to China. Is this fair? What happens to Taiwan?", level: "hard" },
-  { en: "Tariffs make goods from other countries more expensive. Who really pays?", level: "hard" },
-  { en: "Should rich countries pay for climate damage in poor countries?", level: "hard" },
-  { en: "Can AI become smarter than humans? What should we do if it does?", level: "hard" },
-  { en: "Should we give money to strangers far away, or help people near us first?", level: "hard" },
-  { en: "Chip supply chains are a matter of national safety. Should countries make chips at home?", level: "hard" },
-  { en: "Trade wars hurt normal people. How can countries solve trade fights?", level: "hard" },
-  { en: "Sea levels are rising. What will happen to coastal cities?", level: "hard" },
-  { en: "AI can write, draw, and code. What is human creativity now?", level: "hard" },
-  { en: "If you can save many lives with little money, must you do it?", level: "hard" },
-  { en: "Taiwan makes most advanced chips. Is this a shield or a risk?", level: "hard" },
-  { en: "Free trade made goods cheap. Why are many people against it now?", level: "hard" },
-  { en: "Forests are being cut down. How can we stop it?", level: "hard" },
-  { en: "Should AI companies be controlled by law like drug companies?", level: "hard" },
-  { en: "Is it right to eat meat if animals suffer?", level: "hard" },
-  { en: "Old people will be a large part of society. How will we pay for their care?", level: "hard" },
-  { en: "Young people cannot buy houses. Is the system unfair?", level: "hard" },
-  { en: "Should the rich pay much higher taxes?", level: "hard" },
-  { en: "Water may become scarce in some places. How should we share it?", level: "hard" },
-  { en: "AI weapons could fight wars without humans. Should they be banned?", level: "hard" },
-  { en: "Social media spreads false news fast. Who should stop it?", level: "hard" },
-  { en: "Privacy is disappearing online. Do you still care?", level: "hard" },
-  { en: "Should voting be required by law?", level: "hard" },
-  { en: "Is a college degree still worth the money?", level: "hard" },
-  { en: "People live longer but retire later. Is that fair?", level: "hard" },
-  { en: "City air is dirty in many places. How can we clean it?", level: "hard" },
-  { en: "Plastic waste is in the ocean. Who is responsible?", level: "hard" },
-  { en: "Should we try to live on Mars, or fix Earth first?", level: "hard" },
-  { en: "AI tutors could teach every child. Will teachers still be needed?", level: "hard" },
-  { en: "Basic income gives everyone money each month. Is it a good idea?", level: "hard" },
-  { en: "Birth rates are falling in many countries. Is this a problem?", level: "hard" },
-  { en: "Immigration helps the economy but causes conflict. How should countries handle it?", level: "hard" },
-  { en: "Should governments control house prices?", level: "hard" },
-  { en: "Fast fashion and cheap goods harm nature. Should they cost more?", level: "hard" },
-  { en: "Medicine is expensive in some countries. Should health care be free?", level: "hard" },
-  { en: "War in one country raises food and energy prices everywhere. How can we prepare?", level: "hard" },
-  { en: "Democracy is under pressure in many places. How can people protect it?", level: "hard" },
-  { en: "AI can copy voices and faces. How can we trust videos?", level: "hard" },
-  { en: "Should animals have legal rights?", level: "hard" },
-  { en: "Work may become optional if robots do everything. What would people do?", level: "hard" },
-  { en: "Climate change may force many people to move. Where will they go?", level: "hard" },
-  { en: "Big tech companies have huge power. Should they be split up?", level: "hard" },
-  { en: "Is economic growth always good?", level: "hard" },
-  { en: "Should we limit how many children people can have to save the planet?", level: "hard" },
-  { en: "Gene editing can cure disease but also design babies. Where is the line?", level: "hard" },
-  { en: "Space junk is growing around Earth. Who should clean it?", level: "hard" },
-  { en: "If AI makes everyone rich, how should the money be shared?", level: "hard" },
+  { en: "A strong cold wave is coming tonight. How do you stay warm?", cat: "hot" },
+  { en: "The government may give everyone NT$10,000 before Lunar New Year. Is this a good idea?", cat: "hot" },
+  { en: "Taiwan stocks went up and down a lot this week. Do you buy stocks?", cat: "hot" },
+  { en: "AI can now listen, speak, and watch video at the same time. Will you talk to AI every day?", cat: "hot" },
+  { en: "Big companies are fighting over AI chips. Why are chips so important?", cat: "hot" },
+  { en: "Some AI toys for children were taken off the shelves. Should children play with AI toys?", cat: "hot" },
+  { en: "Crypto theft hit a record high this year. Do you trust crypto?", cat: "hot" },
+  { en: "A big earthquake hit near Japan this week. Are you ready for an earthquake?", cat: "hot" },
+  { en: "Borrowing money in Japan now costs more than in 31 years. Will this change your travel plans?", cat: "hot" },
+  { en: "The Taipei Marathon runs in cold rain this Sunday. Would you run in the rain?", cat: "hot" },
+  { en: "Many fans are going to Hebe's concert this weekend. Do you like going to concerts?", cat: "hot" },
+  { en: "A lunch box that cost NT$120 three years ago now costs NT$170. Is food too expensive now?", cat: "hot" },
+  { en: "A new Avengers movie is out, but many people say it is not good. Do you still want to see it?", cat: "hot" },
+  { en: "Hot drinks taste sweeter than cold drinks. Do you use less sugar in winter?", cat: "hot" },
+  { en: "A restaurant in Japan stopped taking some tourists. How should tourists act in other countries?", cat: "hot" },
+  { en: "Christmas is next week. How will you spend it?", cat: "hot" },
+  { en: "Winter solstice is on Tuesday. Will you eat tangyuan?", cat: "hot" },
+  { en: "AI helped solve very hard math problems this year. Can AI do science better than people?", cat: "hot" },
+  { en: "AI can copy voices and faces very well now. How can we know a video is real?", cat: "hot" },
+  { en: "More people use AI to write and code at work. Will AI take your job?", cat: "hot" },
+  { en: "Taiwan's stock market is now one of the biggest in the world. Is this good for young people?", cat: "hot" },
+  { en: "The Danjiang Bridge opened this year. Can one bridge change a city?", cat: "hot" },
+  { en: "Scam messages are getting smarter with AI. Have you ever got a scam message?", cat: "hot" },
+  { en: "Short videos are everywhere. How much time do you spend on them each day?", cat: "hot" },
+  { en: "New Year is coming. What is your plan for 2027?", cat: "hot" },
+  { en: "Effective altruism says we should help where help does the most good. Do you agree?", cat: "deep" },
+  { en: "Global warming is making the world hotter. What should Taiwan do first?", cat: "deep" },
+  { en: "Energy policy: should Taiwan use nuclear power again?", cat: "deep" },
+  { en: "AI is changing work fast. Should the government give everyone basic income?", cat: "deep" },
+  { en: "America limits chip sales to China. Is this fair?", cat: "deep" },
+  { en: "Tariffs make things from other countries cost more. Who really pays?", cat: "deep" },
+  { en: "Privacy is disappearing online. Do you still care?", cat: "deep" },
+  { en: "Fewer babies are being born. Is a smaller population a problem?", cat: "deep" },
+  { en: "House prices are very high. Should the government control them?", cat: "deep" },
+  { en: "Fast fashion harms nature. Should cheap clothes cost more?", cat: "deep" },
+  { en: "Should health care be free for everyone?", cat: "deep" },
+  { en: "Democracy is under pressure in many places. How can people protect it?", cat: "deep" },
+  { en: "Gene editing can cure disease but also design babies. Where is the line?", cat: "deep" },
+  { en: "If robots do all the work, what will people do with their time?", cat: "deep" },
+  { en: "Is economic growth always good?", cat: "deep" },
+  { en: "What did you do last weekend?", cat: "easy" },
+  { en: "What is your favorite food?", cat: "easy" },
+  { en: "Describe your perfect day off.", cat: "easy" },
+  { en: "What is one small thing that makes you happy?", cat: "easy" },
+  { en: "Talk about a trip you remember.", cat: "easy" },
+  { en: "What do you usually do after work or school?", cat: "easy" },
+  { en: "What music do you like?", cat: "easy" },
+  { en: "Describe your hometown.", cat: "easy" },
+  { en: "What is a hobby you enjoy?", cat: "easy" },
+  { en: "What did you learn recently?", cat: "easy" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -438,6 +303,8 @@ function setRole(next) {
   $("switchBtn").textContent = "🔁 切換身份";
   $("myRole").textContent = role === "speaker" ? "🎙 你是 Speaker" : role === "listener" ? "🎧 你是 Listener" : "";
   $("shuffleBtn").hidden = role !== "speaker";
+  $("topicListBtn").hidden = role !== "speaker";
+  if (role !== "speaker") $("topicPanel").hidden = true;
   // Speaker 不能輸入提示，只有 Listener 可以。
   $("inputRow").hidden = role === "speaker";
   // 清空提示只有 Speaker 能按。
@@ -572,8 +439,8 @@ function listen() {
     currentTopicEn = topic.en;
     rememberTopic(topic.en);
     $("topicEn").textContent = topic.en;
-    $("topicTag").textContent = topic.level
-      ? topic.level.toUpperCase() + (topic.news ? " · 時事" : "") : "";
+    document.querySelectorAll(".topic-item").forEach(el =>
+      el.classList.toggle("current", el.dataset.en === topic.en));
   });
 
   let seenSuggestionIds = null;
@@ -645,6 +512,34 @@ $("switchBtn").addEventListener("click", async () => {
   } catch (e) {}
   if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
 });
+
+// Speaker 可瀏覽全部 50 題並直接指定題目。
+const TOPIC_GROUPS = [
+  ["hot", "🔥 熱門話題（25）"],
+  ["deep", "💭 深度討論（15）"],
+  ["easy", "🌱 簡單生活（10）"],
+];
+for (const [cat, label] of TOPIC_GROUPS) {
+  const h = document.createElement("h3");
+  h.textContent = label;
+  $("topicList").append(h);
+  for (const t of TOPICS.filter(t => t.cat === cat)) {
+    const b = document.createElement("button");
+    b.className = "topic-item";
+    b.type = "button";
+    b.textContent = t.en;
+    b.dataset.en = t.en;
+    b.addEventListener("click", async () => {
+      $("topicPanel").hidden = true;
+      if (role !== "speaker" || !db || t.en === currentTopicEn) return;
+      await set(ref(db, `rooms/${room}/topic`),
+        { en: t.en, zh: "", by: nickname, ts: Date.now() });
+    });
+    $("topicList").append(b);
+  }
+}
+$("topicListBtn").addEventListener("click", () => { $("topicPanel").hidden = false; });
+$("topicCloseBtn").addEventListener("click", () => { $("topicPanel").hidden = true; });
 
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
