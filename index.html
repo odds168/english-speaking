@@ -24,6 +24,10 @@
   .role.selected::after { content:" ✓"; }
   #pickListener.selected { background:#f3e2b3; color:#6b4e00; border-color:#d9a441; box-shadow:0 0 0 3px #0a403e; }
   .switch { background:#e9c46a; color:#173b38; }
+  .join-head { display:flex; align-items:flex-start; }
+  .join-head h1 { flex:1; }
+  .lang-btn { min-height:36px; font-size:14px; font-weight:800; padding:6px 12px; margin-top:14px; background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
+  .room-bar .lang-btn { margin-top:0; }
   .copy-link { background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
   .topic-en { font-family: Georgia, "Times New Roman", serif; font-size:clamp(22px,5.5vw,32px); font-weight:700; line-height:1.3; margin:8px 0; }
   .topic-zh { font-size:24px; color:#cfe8df; }
@@ -89,13 +93,13 @@
   .input-row .big { width:auto; min-height:52px; font-size:19px; padding:12px 18px; margin-top:0; white-space:nowrap; }
   #topicPanel { position:fixed; inset:0; background:#f4f1e8; z-index:20; display:flex; flex-direction:column; }
   .topic-panel-head { display:flex; align-items:center; padding:12px 16px 4px; }
-  .topic-panel-head h2 { flex:1; margin:0; font-size:20px; }
+  .topic-panel-head h2 { flex:1; margin:0; font-size:22px; }
   .topic-close { min-height:36px; font-size:16px; font-weight:800; padding:6px 14px; background:#0e5a56; color:#fff; }
   #topicList { flex:1; overflow-y:auto; padding:4px 16px 24px; }
-  #topicList h3 { margin:16px 0 8px; font-size:16px; color:#0a403e; }
-  .topic-item { display:block; width:100%; text-align:left; font-size:17px; line-height:1.4; background:#fffdf7; color:#173b38; border:1px solid #d8e6df; border-radius:14px; padding:12px 14px; margin:8px 0; }
+  #topicList h3 { margin:18px 0 8px; font-size:18px; color:#0a403e; }
+  .topic-item { display:block; width:100%; text-align:left; font-size:20px; line-height:1.45; background:#fffdf7; color:#173b38; border:1px solid #d8e6df; border-radius:14px; padding:14px 16px; margin:8px 0; }
   .topic-item.current { border:3px solid #0e5a56; background:#dff0e8; font-weight:700; }
-  .topic-zh { display:block; font-size:14px; line-height:1.4; color:#6b7f7a; margin-top:3px; font-weight:400; }
+  .topic-zh { display:block; font-size:16px; line-height:1.45; color:#6b7f7a; margin-top:4px; font-weight:400; }
   @media (min-width:761px) {
     /* iPad / PC：置中、滿版高度，上下分區跟手機一樣 */
     main { max-width:900px; }
@@ -110,15 +114,15 @@
 <body>
 <main>
   <section id="joinScreen">
-    <h1>Speaker / Listener 互動區</h1>
+    <div class="join-head">
+      <h1 id="joinTitle">講者 / 聽眾互動區</h1>
+      <button id="langBtnJoin" class="lang-btn" type="button">EN</button>
+    </div>
     <div class="card">
-      <p class="hint">聊天和語音在 LINE。這裡只給 Speaker 話題，讓 Listener 提供建議。</p>
-      <label for="nickname">暱稱</label>
-      <input id="nickname" type="text" maxlength="30" autocomplete="nickname">
-      <label>我是</label>
-      <div class="role-row">
-        <button id="pickSpeaker" class="role" type="button">🎙 Speaker</button>
-        <button id="pickListener" class="role" type="button">🎧 Listener</button>
+      <input id="nickname" type="text" maxlength="30" autocomplete="nickname" placeholder="暱稱">
+      <div class="role-row" style="margin-top:16px">
+        <button id="pickSpeaker" class="role" type="button">🎙 講者</button>
+        <button id="pickListener" class="role" type="button">🎧 聽眾</button>
       </div>
       <button id="joinBtn" class="big" type="button">進入</button>
       <p id="joinError" class="error"></p>
@@ -131,6 +135,7 @@
       <span id="myRole" class="my-role"></span>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
+      <button id="langBtnRoom" class="lang-btn" type="button">EN</button>
     </div>
     <div class="members-bar">
       <span id="memberCount" class="hint"></span>
@@ -139,30 +144,30 @@
 
     <div class="card topic-card upper">
       <div class="topic-head">
-        <div class="hint">🎙 Speaker 討論主題</div>
+        <div class="hint" id="topicHeadLabel">🎙 主題</div>
         <button id="topicListBtn" class="shuffle-tiny" type="button" hidden>📋 題目</button>
-        <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換話題</button>
+        <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換一題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
     </div>
 
     <div class="card lower">
       <div class="lower-head">
-        <h2>🎧 Listener 提示</h2>
+        <h2 id="listenerHead">🎧 提示</h2>
         <button id="clearBtn" class="clear-btn" type="button" hidden>🗑 清空</button>
       </div>
       <div id="suggestions"><p class="hint">還沒有提示。</p></div>
       <div id="emojiPanel" class="emoji-panel" hidden></div>
       <div class="input-row" id="inputRow">
         <button id="emojiBtn" class="emoji-toggle" type="button">😀</button>
-        <input id="suggestionInput" type="text" maxlength="200" placeholder="輸入提示或指定句子…">
+        <input id="suggestionInput" type="text" maxlength="200" placeholder="輸入提示…">
         <button id="sendBtn" class="big" type="button">送出</button>
       </div>
     </div>
     <div id="toast" aria-live="polite"></div>
     <div id="topicPanel" hidden>
       <div class="topic-panel-head">
-        <h2>📋 全部題目（50）</h2>
+        <h2 id="panelTitle">📋 全部題目</h2>
         <button id="topicCloseBtn" class="topic-close" type="button">✕ 關閉</button>
       </div>
       <div id="topicList"></div>
@@ -242,6 +247,46 @@ const TOPICS = [
 ];
 
 const $ = (id) => document.getElementById(id);
+// 介面語言：全部中文或全部英文，選擇記在自己裝置上。
+const STR = {
+  zh: {
+    docTitle: "講者 / 聽眾互動區", title: "講者 / 聽眾互動區", name: "暱稱",
+    speaker: "🎙 講者", listener: "🎧 聽眾", enter: "進入", send: "送出",
+    switchRole: "🔁 切換", topicHead: "🎙 主題", listenerHead: "🎧 提示",
+    topics: "📋 題目", newTopic: "🔀 換一題", clear: "🗑 清空",
+    allTopics: "📋 全部題目", close: "✕ 關閉",
+    hot: "🔥 熱門（25）", deep: "💭 深度（15）", easy: "🌱 簡單（10）",
+    done: "完成", undo: "取消", noPrompts: "還沒有提示。", promptPh: "輸入提示…",
+    people: (n) => `${n} 人`, you: "（你）",
+    needName: "請輸入暱稱。", needRole: "請選講者或聽眾。",
+    connFail: "連不上，請再試一次。", copied: "✅ 連結已複製", copyPrompt: "複製連結：",
+    disconnected: "⚠️ 連線中斷…", reconnected: "✅ 已重新連線",
+    connected: "已連線", offline: "連線中斷",
+    sendFail: "⚠️ 送出失敗", clearConfirm: "清空所有提示？", changeConfirm: "換一題？",
+    newPrompt: "🔔 新提示！",
+  },
+  en: {
+    docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name",
+    speaker: "🎙 Speaker", listener: "🎧 Listener", enter: "Enter", send: "Send",
+    switchRole: "🔁 Switch", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
+    topics: "📋 Topics", newTopic: "🔀 New", clear: "🗑 Clear",
+    allTopics: "📋 All Topics", close: "✕ Close",
+    hot: "🔥 Hot (25)", deep: "💭 Deep (15)", easy: "🌱 Easy (10)",
+    done: "Done", undo: "Undo", noPrompts: "No prompts yet.", promptPh: "Type a prompt…",
+    people: (n) => `${n} people`, you: " (you)",
+    needName: "Enter your name.", needRole: "Pick Speaker or Listener.",
+    connFail: "Connection failed. Try again.", copied: "✅ Link copied", copyPrompt: "Copy this link:",
+    disconnected: "⚠️ Disconnected…", reconnected: "✅ Reconnected",
+    connected: "Connected", offline: "Disconnected",
+    sendFail: "⚠️ Failed to send", clearConfirm: "Clear all prompts?", changeConfirm: "Change topic?",
+    newPrompt: "🔔 New prompt!",
+  },
+};
+let lang = "zh";
+try { if (localStorage.getItem("englishSpeakingLang") === "en") lang = "en"; } catch (e) {}
+const t = (key) => STR[lang][key];
+let connState = null;
+let lastMemberEntries = [];
 let role = ""; // 未選擇，必填
 let room = "";
 let nickname = "";
@@ -262,7 +307,7 @@ function rememberTopic(en) {
   try { localStorage.setItem("englishSpeakingRecentTopics", JSON.stringify(recentTopics)); } catch (e) {}
 }
 // 新提示提醒：標題閃爍（電腦/平板分頁）＋輕提示音（iPhone 沒有震動）。
-const baseTitle = document.title;
+const baseTitle = () => t("docTitle");
 let titleTimer = null;
 let audioCtx = null;
 document.addEventListener("click", () => {
@@ -273,7 +318,7 @@ document.addEventListener("click", () => {
 }, { once: true });
 function stopTitleFlash() {
   clearInterval(titleTimer); titleTimer = null;
-  document.title = baseTitle;
+  document.title = baseTitle();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) stopTitleFlash(); });
 window.addEventListener("focus", stopTitleFlash);
@@ -282,7 +327,7 @@ function alertNewSuggestion() {
   stopTitleFlash();
   let flips = 0;
   titleTimer = setInterval(() => {
-    document.title = document.title === baseTitle ? "🔔 新提示！" : baseTitle;
+    document.title = document.title === baseTitle() ? t("newPrompt") : baseTitle();
     if (++flips >= 10) stopTitleFlash();
   }, 800);
   try {
@@ -303,8 +348,8 @@ function setRole(next) {
   role = next;
   $("pickSpeaker").classList.toggle("selected", role === "speaker");
   $("pickListener").classList.toggle("selected", role === "listener");
-  $("switchBtn").textContent = "🔁 切換身份";
-  $("myRole").textContent = role === "speaker" ? "🎙 你是 Speaker" : role === "listener" ? "🎧 你是 Listener" : "";
+  $("switchBtn").textContent = t("switchRole");
+  $("myRole").textContent = role === "speaker" ? t("speaker") : role === "listener" ? t("listener") : "";
   $("shuffleBtn").hidden = role !== "speaker";
   $("topicListBtn").hidden = role !== "speaker";
   if (role !== "speaker") $("topicPanel").hidden = true;
@@ -346,9 +391,9 @@ $("copyLinkBtn").addEventListener("click", async () => {
   const link = `${location.origin}${location.pathname}`;
   try {
     await navigator.clipboard.writeText(link);
-    showToast("✅ 連結已複製，貼到 LINE 吧");
+    showToast(t("copied"));
   } catch {
-    prompt("複製這個連結貼到 LINE：", link);
+    prompt(t("copyPrompt"), link);
   }
 });
 
@@ -356,18 +401,18 @@ $("joinBtn").addEventListener("click", async () => {
   nickname = $("nickname").value.trim().slice(0, 30);
   room = "main"; // 固定房間，所有人進同一個
   if (!nickname) {
-    $("joinError").textContent = "請輸入暱稱。";
+    $("joinError").textContent = t("needName");
     return;
   }
   if (role !== "speaker" && role !== "listener") {
-    $("joinError").textContent = "請選擇你是 Speaker 還是 Listener。";
+    $("joinError").textContent = t("needRole");
     return;
   }
   try {
     localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role }));
   } catch (e) {}
   if (firebaseConfig.apiKey.startsWith("PASTE_")) {
-    $("joinError").textContent = "尚未貼上 Firebase 設定，還不能跨裝置同步。";
+    $("joinError").textContent = t("connFail");
     return;
   }
   try {
@@ -393,7 +438,7 @@ $("joinBtn").addEventListener("click", async () => {
     listen();
   } catch (err) {
     console.error(err);
-    $("joinError").textContent = "連不上即時資料庫，請檢查 Firebase 設定和資料庫規則。";
+    $("joinError").textContent = t("connFail");
     $("joinBtn").disabled = false;
   }
 });
@@ -402,13 +447,14 @@ function listen() {
   let wasConnected = null;
   onValue(ref(db, ".info/connected"), async (snap) => {
     const on = snap.val() === true;
+    connState = on;
     const dot = $("connDot");
     dot.className = "conn-dot " + (on ? "on" : "off");
-    dot.title = on ? "已連線" : "連線中斷，重新連線中";
+    dot.title = on ? t("connected") : t("offline");
     dot.setAttribute("aria-label", dot.title);
-    if (wasConnected === true && !on) showToast("⚠️ 連線中斷，正在重新連線…");
+    if (wasConnected === true && !on) showToast(t("disconnected"));
     if (wasConnected === false && on) {
-      showToast("✅ 已重新連線");
+      showToast(t("reconnected"));
       // 斷線時伺服器已把自己移出名單，重連後把自己加回去。
       try {
         const memberRef = ref(db, `rooms/${room}/members/${uid}`);
@@ -421,19 +467,11 @@ function listen() {
 
   onValue(ref(db, `rooms/${room}/members`), (snap) => {
     const members = snap.val() || {};
-    const entries = Object.entries(members).sort((a, b) =>
+    lastMemberEntries = Object.entries(members).sort((a, b) =>
       ((a[1].role === "speaker" ? 0 : 1) - (b[1].role === "speaker" ? 0 : 1))
       || ((a[0] === uid ? 0 : 1) - (b[0] === uid ? 0 : 1))
       || String(a[1].name || "").localeCompare(String(b[1].name || "")));
-    $("memberCount").textContent = `${entries.length} 人`;
-    const box = $("members");
-    box.replaceChildren();
-    for (const [id, member] of entries) {
-      const chip = document.createElement("span");
-      chip.className = "chip " + (member.role === "speaker" ? "speaker" : "listener");
-      chip.textContent = `${member.role === "speaker" ? "🎙" : "🎧"} ${member.name}${id === uid ? "（你）" : ""}`;
-      box.append(chip);
-    }
+    renderMembers();
   });
 
   onValue(ref(db, `rooms/${room}/topic`), (snap) => {
@@ -461,7 +499,7 @@ function listen() {
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "hint";
-      empty.textContent = "還沒有建議。";
+      empty.textContent = t("noPrompts");
       box.append(empty);
     }
     for (const [id, item] of items) {
@@ -478,7 +516,7 @@ function listen() {
         const btn = document.createElement("button");
         btn.className = "done-btn";
         btn.type = "button";
-        btn.textContent = item.done ? "取消" : "完成";
+        btn.textContent = item.done ? t("undo") : t("done");
         btn.addEventListener("click", () =>
           update(ref(db, `rooms/${room}/suggestions/${id}`), { done: !item.done }));
         card.append(btn);
@@ -501,7 +539,7 @@ function listen() {
 
 $("clearBtn").addEventListener("click", async () => {
   if (!db || role !== "speaker") return;
-  if (!confirm("清空所有 Listener 提示？")) return;
+  if (!confirm(t("clearConfirm"))) return;
   // 資料庫規則只允許逐則刪除，不能一次刪整個節點。
   await Promise.all(currentSuggestionIds.map(id =>
     set(ref(db, `rooms/${room}/suggestions/${id}`), null)));
@@ -517,40 +555,90 @@ $("switchBtn").addEventListener("click", async () => {
 });
 
 // Speaker 可瀏覽全部 50 題並直接指定題目。
-const TOPIC_GROUPS = [
-  ["hot", "🔥 熱門話題（25）"],
-  ["deep", "💭 深度討論（15）"],
-  ["easy", "🌱 簡單生活（10）"],
-];
-for (const [cat, label] of TOPIC_GROUPS) {
-  const h = document.createElement("h3");
-  h.textContent = label;
-  $("topicList").append(h);
-  for (const t of TOPICS.filter(t => t.cat === cat)) {
-    const b = document.createElement("button");
-    b.className = "topic-item";
-    b.type = "button";
-    b.textContent = t.en;
-    const zhEl = document.createElement("span");
-    zhEl.className = "topic-zh";
-    zhEl.textContent = t.zh || "";
-    b.append(zhEl);
-    b.dataset.en = t.en;
-    b.addEventListener("click", async () => {
-      $("topicPanel").hidden = true;
-      if (role !== "speaker" || !db || t.en === currentTopicEn) return;
-      await set(ref(db, `rooms/${room}/topic`),
-        { en: t.en, zh: "", by: nickname, ts: Date.now() });
-    });
-    $("topicList").append(b);
+function buildTopicList() {
+  const list = $("topicList");
+  list.replaceChildren();
+  for (const cat of ["hot", "deep", "easy"]) {
+    const h = document.createElement("h3");
+    h.textContent = t(cat);
+    list.append(h);
+    for (const topic of TOPICS.filter(x => x.cat === cat)) {
+      const b = document.createElement("button");
+      b.className = "topic-item" + (topic.en === currentTopicEn ? " current" : "");
+      b.type = "button";
+      b.textContent = topic.en;
+      if (lang === "zh") {
+        const zhEl = document.createElement("span");
+        zhEl.className = "topic-zh";
+        zhEl.textContent = topic.zh || "";
+        b.append(zhEl);
+      }
+      b.dataset.en = topic.en;
+      b.addEventListener("click", async () => {
+        $("topicPanel").hidden = true;
+        if (role !== "speaker" || !db || topic.en === currentTopicEn) return;
+        await set(ref(db, `rooms/${room}/topic`),
+          { en: topic.en, zh: "", by: nickname, ts: Date.now() });
+      });
+      list.append(b);
+    }
   }
 }
+function renderMembers() {
+  if (!lastMemberEntries.length) return;
+  $("memberCount").textContent = t("people")(lastMemberEntries.length);
+  const box = $("members");
+  box.replaceChildren();
+  for (const [id, member] of lastMemberEntries) {
+    const chip = document.createElement("span");
+    chip.className = "chip " + (member.role === "speaker" ? "speaker" : "listener");
+    chip.textContent = `${member.role === "speaker" ? "🎙" : "🎧"} ${member.name}${id === uid ? t("you") : ""}`;
+    box.append(chip);
+  }
+}
+// 切換介面語言：全部中文或全部英文。
+function applyLang() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = t("docTitle");
+  $("joinTitle").textContent = t("title");
+  $("nickname").placeholder = t("name");
+  $("pickSpeaker").textContent = t("speaker");
+  $("pickListener").textContent = t("listener");
+  $("joinBtn").textContent = t("enter");
+  $("sendBtn").textContent = t("send");
+  $("topicHeadLabel").textContent = t("topicHead");
+  $("listenerHead").textContent = t("listenerHead");
+  $("topicListBtn").textContent = t("topics");
+  $("shuffleBtn").textContent = t("newTopic");
+  $("clearBtn").textContent = t("clear");
+  $("panelTitle").textContent = t("allTopics");
+  $("topicCloseBtn").textContent = t("close");
+  $("suggestionInput").placeholder = t("promptPh");
+  $("langBtnJoin").textContent = lang === "zh" ? "EN" : "中文";
+  $("langBtnRoom").textContent = lang === "zh" ? "EN" : "中文";
+  if (connState !== null) {
+    $("connDot").title = connState ? t("connected") : t("offline");
+    $("connDot").setAttribute("aria-label", $("connDot").title);
+  }
+  setRole(role);
+  renderMembers();
+  if (renderSuggestions) renderSuggestions();
+  buildTopicList();
+}
+function toggleLang() {
+  lang = lang === "zh" ? "en" : "zh";
+  try { localStorage.setItem("englishSpeakingLang", lang); } catch (e) {}
+  applyLang();
+}
+$("langBtnJoin").addEventListener("click", toggleLang);
+$("langBtnRoom").addEventListener("click", toggleLang);
+applyLang();
 $("topicListBtn").addEventListener("click", () => { $("topicPanel").hidden = false; });
 $("topicCloseBtn").addEventListener("click", () => { $("topicPanel").hidden = true; });
 
 $("shuffleBtn").addEventListener("click", async () => {
   if (role !== "speaker" || !db) return;
-  if (!confirm("確定要切換話題嗎？")) return;
+  if (!confirm(t("changeConfirm"))) return;
   await set(ref(db, `rooms/${room}/topic`), randomTopic(currentTopicEn));
 });
 
@@ -567,7 +655,7 @@ async function sendSuggestion() {
     });
   } catch (e) {
     if (!input.value) input.value = text;
-    showToast("⚠️ 送出失敗，請再試一次");
+    showToast(t("sendFail"));
   }
 }
 $("sendBtn").addEventListener("click", sendSuggestion);
