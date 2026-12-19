@@ -269,6 +269,7 @@ const STR = {
     people: (n) => `${n} 人`, you: "（你）",
     needName: "請輸入暱稱。", needRole: "請選講者或聽眾。",
     verify: "驗證", hold: "按住 2 秒", verified: "✓ 已驗證", needVerify: "請先按住驗證。",
+    needInvite: "需要邀請連結。", tooFast: "太快了，稍等一下。",
     connFail: "連不上，請再試一次。", copied: "✅ 連結已複製", copyPrompt: "複製連結：",
     disconnected: "⚠️ 連線中斷…", reconnected: "✅ 已重新連線",
     connected: "已連線", offline: "連線中斷",
@@ -286,6 +287,7 @@ const STR = {
     people: (n) => `${n} people`, you: " (you)",
     needName: "Enter your name.", needRole: "Pick Speaker or Listener.",
     verify: "Verify", hold: "Hold for 2 seconds", verified: "✓ Verified", needVerify: "Hold the verify button first.",
+    needInvite: "Invite link needed.", tooFast: "Too fast. Wait a moment.",
     connFail: "Connection failed. Try again.", copied: "✅ Link copied", copyPrompt: "Copy this link:",
     disconnected: "⚠️ Disconnected…", reconnected: "✅ Reconnected",
     connected: "Connected", offline: "Disconnected",
@@ -300,6 +302,11 @@ let connState = null;
 let lastMemberEntries = [];
 let role = ""; // 未選擇，必填
 let room = "";
+// 房間代號藏在邀請連結裡（?r=...），沒有代號進不了房，掃描的人找不到房間。
+const roomCode = (() => {
+  const r = new URLSearchParams(location.search).get("r") || "";
+  return /^[A-Za-z0-9_-]{8,40}$/.test(r) ? r : "";
+})();
 let nickname = "";
 let uid = "";
 let db = null;
@@ -390,6 +397,14 @@ try {
   const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
   if (saved.nickname) $("nickname").value = saved.nickname;
 } catch (e) {}
+// 暱稱邊打邊存，下次打開自動載入（語言在切換時存，見 toggleLang）。
+$("nickname").addEventListener("input", () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
+    saved.nickname = $("nickname").value.trim().slice(0, 30);
+    localStorage.setItem("englishSpeaking", JSON.stringify(saved));
+  } catch (e) {}
+});
 let toastTimer = null;
 function showToast(msg) {
   const t = $("toast");
@@ -399,7 +414,7 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 $("copyLinkBtn").addEventListener("click", async () => {
-  const link = `${location.origin}${location.pathname}`;
+  const link = `${location.origin}${location.pathname}${location.search}`;
   try {
     await navigator.clipboard.writeText(link);
     showToast(t("copied"));
@@ -449,7 +464,11 @@ renderVerify();
 
 $("joinBtn").addEventListener("click", async () => {
   nickname = $("nickname").value.trim().slice(0, 30);
-  room = "main"; // 固定房間，所有人進同一個
+  room = roomCode;
+  if (!room) {
+    $("joinError").textContent = t("needInvite");
+    return;
+  }
   if (!nickname) {
     $("joinError").textContent = t("needName");
     return;
@@ -659,6 +678,7 @@ function applyLang() {
   $("roleLabel").textContent = t("roleLabel");
   $("verifyLabel").textContent = t("verify");
   renderVerify();
+  if (!roomCode) $("joinError").textContent = t("needInvite");
   $("pickSpeaker").textContent = t("speaker");
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
@@ -699,10 +719,14 @@ $("shuffleBtn").addEventListener("click", async () => {
   await set(ref(db, `rooms/${room}/topic`), randomTopic(currentTopicEn));
 });
 
+let lastSendAt = 0;
 async function sendSuggestion() {
   const input = $("suggestionInput");
   const text = input.value.trim().slice(0, 200);
   if (!text || !db || role === "speaker") return;
+  // 送出冷卻 2 秒，防洗版；文字留在輸入框，不會不見。
+  if (Date.now() - lastSendAt < 2000) { showToast(t("tooFast")); return; }
+  lastSendAt = Date.now();
   input.value = "";
   $("emojiPanel").hidden = true;
   input.focus();
@@ -711,6 +735,7 @@ async function sendSuggestion() {
       text, from: nickname, done: false, ts: Date.now()
     });
   } catch (e) {
+    lastSendAt = 0;
     if (!input.value) input.value = text;
     showToast(t("sendFail"));
   }
