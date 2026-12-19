@@ -147,8 +147,8 @@
       <button id="langBtnRoom" class="lang-btn" type="button">EN</button>
     </div>
     <div class="members-bar">
-      <span id="memberCount" class="hint"></span>
-      <div id="members" class="members"></div>
+      <span id="speakerCount" class="hint"></span>
+      <div id="speakers" class="members"></div>
     </div>
 
     <div class="card topic-card upper">
@@ -158,6 +158,11 @@
         <button id="shuffleBtn" class="shuffle-tiny" type="button" hidden>🔀 換一題</button>
       </div>
       <div id="topicEn" class="topic-en">Loading…</div>
+    </div>
+
+    <div class="members-bar">
+      <span id="listenerCount" class="hint"></span>
+      <div id="listeners" class="members"></div>
     </div>
 
     <div class="card lower">
@@ -658,15 +663,20 @@ function buildTopicList() {
   }
 }
 function renderMembers() {
-  if (!lastMemberEntries.length) return;
-  $("memberCount").textContent = t("people")(lastMemberEntries.length);
-  const box = $("members");
-  box.replaceChildren();
-  for (const [id, member] of lastMemberEntries) {
-    const chip = document.createElement("span");
-    chip.className = "chip " + (member.role === "speaker" ? "speaker" : "listener");
-    chip.textContent = `${member.role === "speaker" ? "🎙" : "🎧"} ${member.name}${id === uid ? t("you") : ""}`;
-    box.append(chip);
+  // 講者在主題上方、聽眾在主題下方，分開兩排。
+  const groups = { speaker: [], listener: [] };
+  for (const entry of lastMemberEntries) groups[entry[1].role === "speaker" ? "speaker" : "listener"].push(entry);
+  for (const roleName of ["speaker", "listener"]) {
+    const entries = groups[roleName];
+    $(roleName + "Count").textContent = `${roleName === "speaker" ? "🎙" : "🎧"} ${t("people")(entries.length)}`;
+    const box = $(roleName + "s");
+    box.replaceChildren();
+    for (const [id, member] of entries) {
+      const chip = document.createElement("span");
+      chip.className = "chip " + roleName;
+      chip.textContent = `${member.name}${id === uid ? t("you") : ""}`;
+      box.append(chip);
+    }
   }
 }
 // 切換介面語言：全部中文或全部英文。
