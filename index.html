@@ -24,6 +24,11 @@
   .role.selected::after { content:" ✓"; }
   #pickListener.selected { background:#f3e2b3; color:#6b4e00; border-color:#d9a441; box-shadow:0 0 0 3px #0a403e; }
   .switch { background:#e9c46a; color:#173b38; }
+  .verify-btn { position:relative; overflow:hidden; width:100%; min-height:64px; font-size:22px; font-weight:800; padding:14px; background:#fff; color:#0a403e; border:3px solid #b9d2c9; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; }
+  .verify-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:#bfe3d4; }
+  .verify-text { position:relative; }
+  .verify-btn.verified { background:#0a403e; color:#fff; border-color:#0a403e; }
+  #joinBtn.not-verified { opacity:.45; }
   .join-head { display:flex; align-items:flex-start; }
   .join-head h1 { flex:1; }
   .lang-btn { min-height:36px; font-size:14px; font-weight:800; padding:6px 12px; margin-top:14px; background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
@@ -126,7 +131,9 @@
         <button id="pickSpeaker" class="role" type="button">🎙 講者</button>
         <button id="pickListener" class="role" type="button">🎧 聽眾</button>
       </div>
-      <button id="joinBtn" class="big" type="button">進入</button>
+      <label id="verifyLabel">驗證</label>
+      <button id="verifyBtn" class="verify-btn" type="button"><span id="verifyFill" class="verify-fill"></span><span id="verifyText" class="verify-text">按住 2 秒</span></button>
+      <button id="joinBtn" class="big not-verified" type="button">進入</button>
       <p id="joinError" class="error"></p>
     </div>
   </section>
@@ -261,6 +268,7 @@ const STR = {
     done: "完成", undo: "取消", noPrompts: "還沒有提示。", promptPh: "輸入提示…",
     people: (n) => `${n} 人`, you: "（你）",
     needName: "請輸入暱稱。", needRole: "請選講者或聽眾。",
+    verify: "驗證", hold: "按住 2 秒", verified: "✓ 已驗證", needVerify: "請先按住驗證。",
     connFail: "連不上，請再試一次。", copied: "✅ 連結已複製", copyPrompt: "複製連結：",
     disconnected: "⚠️ 連線中斷…", reconnected: "✅ 已重新連線",
     connected: "已連線", offline: "連線中斷",
@@ -277,6 +285,7 @@ const STR = {
     done: "Done", undo: "Undo", noPrompts: "No prompts yet.", promptPh: "Type a prompt…",
     people: (n) => `${n} people`, you: " (you)",
     needName: "Enter your name.", needRole: "Pick Speaker or Listener.",
+    verify: "Verify", hold: "Hold for 2 seconds", verified: "✓ Verified", needVerify: "Hold the verify button first.",
     connFail: "Connection failed. Try again.", copied: "✅ Link copied", copyPrompt: "Copy this link:",
     disconnected: "⚠️ Disconnected…", reconnected: "✅ Reconnected",
     connected: "Connected", offline: "Disconnected",
@@ -399,6 +408,45 @@ $("copyLinkBtn").addEventListener("click", async () => {
   }
 });
 
+// 簡單真人驗證：按住按鈕 2 秒（擋用瀏覽器自動操作的機器人；同分頁重新整理不用重驗）。
+let verified = false;
+try { verified = sessionStorage.getItem("englishSpeakingVerified") === "1"; } catch (e) {}
+let holdStart = 0, holdRaf = null;
+function renderVerify() {
+  $("verifyBtn").classList.toggle("verified", verified);
+  $("verifyText").textContent = verified ? t("verified") : t("hold");
+  $("verifyFill").style.width = verified ? "100%" : "0";
+  $("joinBtn").classList.toggle("not-verified", !verified);
+}
+function stopHold() {
+  cancelAnimationFrame(holdRaf); holdRaf = null; holdStart = 0;
+  if (!verified) $("verifyFill").style.width = "0";
+}
+function startHold(e) {
+  if (verified || holdRaf) return;
+  if (e) e.preventDefault();
+  holdStart = performance.now();
+  const step = (now) => {
+    const pct = Math.min(100, (now - holdStart) / 20); // 2000ms = 100%
+    $("verifyFill").style.width = pct + "%";
+    if (pct >= 100) {
+      verified = true; holdRaf = null;
+      try { sessionStorage.setItem("englishSpeakingVerified", "1"); } catch (err) {}
+      if ($("joinError").textContent === t("needVerify")) $("joinError").textContent = "";
+      renderVerify();
+      return;
+    }
+    holdRaf = requestAnimationFrame(step);
+  };
+  holdRaf = requestAnimationFrame(step);
+}
+$("verifyBtn").addEventListener("pointerdown", startHold);
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("verifyBtn").addEventListener(ev, stopHold));
+$("verifyBtn").addEventListener("contextmenu", (e) => e.preventDefault());
+$("verifyBtn").addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold(e); });
+$("verifyBtn").addEventListener("keyup", stopHold);
+renderVerify();
+
 $("joinBtn").addEventListener("click", async () => {
   nickname = $("nickname").value.trim().slice(0, 30);
   room = "main"; // 固定房間，所有人進同一個
@@ -408,6 +456,10 @@ $("joinBtn").addEventListener("click", async () => {
   }
   if (role !== "speaker" && role !== "listener") {
     $("joinError").textContent = t("needRole");
+    return;
+  }
+  if (!verified) {
+    $("joinError").textContent = t("needVerify");
     return;
   }
   try {
@@ -605,6 +657,8 @@ function applyLang() {
   $("joinTitle").textContent = t("title");
   $("nicknameLabel").textContent = t("name");
   $("roleLabel").textContent = t("roleLabel");
+  $("verifyLabel").textContent = t("verify");
+  renderVerify();
   $("pickSpeaker").textContent = t("speaker");
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
