@@ -93,6 +93,7 @@
   #topicList h3 { margin:16px 0 8px; font-size:16px; color:#0a403e; }
   .topic-item { display:block; width:100%; text-align:left; font-size:17px; line-height:1.4; background:#fffdf7; color:#173b38; border:1px solid #d8e6df; border-radius:14px; padding:12px 14px; margin:8px 0; }
   .topic-item.current { border:3px solid #0e5a56; background:#dff0e8; font-weight:700; }
+  .topic-zh { display:block; font-size:14px; line-height:1.4; color:#6b7f7a; margin-top:3px; font-weight:400; }
   @media (min-width:761px) {
     /* iPad / PC：置中、滿版高度，上下分區跟手機一樣 */
     main { max-width:900px; }
@@ -186,56 +187,56 @@ const firebaseConfig = {
 // =====================================================
 
 const TOPICS = [
-  { en: "A strong cold wave is coming tonight. How do you stay warm?", cat: "hot" },
-  { en: "The government may give everyone NT$10,000. Is this a good idea?", cat: "hot" },
-  { en: "Taiwan stocks went up and down a lot this week. Do you buy stocks?", cat: "hot" },
-  { en: "AI can now listen, speak, and watch video at the same time. Will you talk to AI every day?", cat: "hot" },
-  { en: "Big companies are fighting over AI chips. Why are chips so important?", cat: "hot" },
-  { en: "Some AI toys for children were taken off the shelves. Should children play with AI toys?", cat: "hot" },
-  { en: "Crypto theft hit a record high this year. Do you trust crypto?", cat: "hot" },
-  { en: "A big earthquake hit near Japan this week. Are you ready for an earthquake?", cat: "hot" },
-  { en: "Borrowing money in Japan now costs more than in 31 years. Will this change your travel plans?", cat: "hot" },
-  { en: "The Taipei Marathon runs in cold rain this Sunday. Would you run in the rain?", cat: "hot" },
-  { en: "Many fans are going to Hebe's concert this weekend. Do you like going to concerts?", cat: "hot" },
-  { en: "A lunch box that cost NT$120 three years ago now costs NT$170. Is food too expensive now?", cat: "hot" },
-  { en: "A new Avengers movie is out, but many people say it is not good. Do you still want to see it?", cat: "hot" },
-  { en: "Hot drinks taste sweeter than cold drinks. Do you use less sugar in winter?", cat: "hot" },
-  { en: "A restaurant in Japan stopped taking some tourists. How should tourists act in other countries?", cat: "hot" },
-  { en: "Electricity prices may go up again. How do you save power at home?", cat: "hot" },
-  { en: "Rent in Taipei keeps going up. Is it better to rent or buy a house?", cat: "hot" },
-  { en: "AI helped solve very hard math problems this year. Can AI do science better than people?", cat: "hot" },
-  { en: "AI can copy voices and faces very well now. How can we know a video is real?", cat: "hot" },
-  { en: "More people use AI to write and code at work. Will AI take your job?", cat: "hot" },
-  { en: "Taiwan's stock market is now one of the biggest in the world. Is this good for young people?", cat: "hot" },
-  { en: "The Danjiang Bridge opened this year. Can one bridge change a city?", cat: "hot" },
-  { en: "Scam messages are getting smarter with AI. Have you ever got a scam message?", cat: "hot" },
-  { en: "Short videos are everywhere. How much time do you spend on them each day?", cat: "hot" },
-  { en: "Many young people buy ETFs every month. Do you invest?", cat: "hot" },
-  { en: "Effective altruism says we should help where help does the most good. Do you agree?", cat: "deep" },
-  { en: "Global warming is making the world hotter. What should Taiwan do first?", cat: "deep" },
-  { en: "Energy policy: should Taiwan use nuclear power again?", cat: "deep" },
-  { en: "AI is changing work fast. Should the government give everyone basic income?", cat: "deep" },
-  { en: "America limits chip sales to China. Is this fair?", cat: "deep" },
-  { en: "Tariffs make things from other countries cost more. Who really pays?", cat: "deep" },
-  { en: "Privacy is disappearing online. Do you still care?", cat: "deep" },
-  { en: "Fewer babies are being born. Is a smaller population a problem?", cat: "deep" },
-  { en: "House prices are very high. Should the government control them?", cat: "deep" },
-  { en: "Fast fashion harms nature. Should cheap clothes cost more?", cat: "deep" },
-  { en: "Should health care be free for everyone?", cat: "deep" },
-  { en: "Democracy is under pressure in many places. How can people protect it?", cat: "deep" },
-  { en: "Gene editing can cure disease but also design babies. Where is the line?", cat: "deep" },
-  { en: "If robots do all the work, what will people do with their time?", cat: "deep" },
-  { en: "Is economic growth always good?", cat: "deep" },
-  { en: "What did you do last weekend?", cat: "easy" },
-  { en: "What is your favorite food?", cat: "easy" },
-  { en: "Describe your perfect day off.", cat: "easy" },
-  { en: "What is one small thing that makes you happy?", cat: "easy" },
-  { en: "Talk about a trip you remember.", cat: "easy" },
-  { en: "What do you usually do after work or school?", cat: "easy" },
-  { en: "What music do you like?", cat: "easy" },
-  { en: "Describe your hometown.", cat: "easy" },
-  { en: "What is a hobby you enjoy?", cat: "easy" },
-  { en: "What did you learn recently?", cat: "easy" },
+  { en: "A strong cold wave is coming tonight. How do you stay warm?", zh: "冷氣團今晚要來了。你怎麼保暖？", cat: "hot" },
+  { en: "The government may give everyone NT$10,000. Is this a good idea?", zh: "政府可能發給每個人一萬元。你覺得這是好主意嗎？", cat: "hot" },
+  { en: "Taiwan stocks went up and down a lot this week. Do you buy stocks?", zh: "台股這週大漲大跌。你有買股票嗎？", cat: "hot" },
+  { en: "AI can now listen, speak, and watch video at the same time. Will you talk to AI every day?", zh: "AI 現在可以同時聽、說、看影片。你會每天跟 AI 聊天嗎？", cat: "hot" },
+  { en: "Big companies are fighting over AI chips. Why are chips so important?", zh: "大公司在搶 AI 晶片。為什麼晶片這麼重要？", cat: "hot" },
+  { en: "Some AI toys for children were taken off the shelves. Should children play with AI toys?", zh: "一些兒童 AI 玩具被下架了。小孩應該玩 AI 玩具嗎？", cat: "hot" },
+  { en: "Crypto theft hit a record high this year. Do you trust crypto?", zh: "加密貨幣竊案今年創新高。你信任加密貨幣嗎？", cat: "hot" },
+  { en: "A big earthquake hit near Japan this week. Are you ready for an earthquake?", zh: "日本附近這週發生大地震。你做好地震準備了嗎？", cat: "hot" },
+  { en: "Borrowing money in Japan now costs more than in 31 years. Will this change your travel plans?", zh: "日本借錢成本創 31 年新高。這會改變你的旅遊計畫嗎？", cat: "hot" },
+  { en: "The Taipei Marathon runs in cold rain this Sunday. Would you run in the rain?", zh: "台北馬拉松這週日在冷雨中開跑。你會在雨中跑步嗎？", cat: "hot" },
+  { en: "Many fans are going to Hebe's concert this weekend. Do you like going to concerts?", zh: "很多歌迷這週末去聽田馥甄演唱會。你喜歡去演唱會嗎？", cat: "hot" },
+  { en: "A lunch box that cost NT$120 three years ago now costs NT$170. Is food too expensive now?", zh: "三年前 120 元的便當現在 170 元。外食是不是太貴了？", cat: "hot" },
+  { en: "A new Avengers movie is out, but many people say it is not good. Do you still want to see it?", zh: "新的復仇者聯盟電影上映了，但很多人說不好看。你還想看嗎？", cat: "hot" },
+  { en: "Hot drinks taste sweeter than cold drinks. Do you use less sugar in winter?", zh: "熱飲喝起來比冷飲甜。你冬天會少用糖嗎？", cat: "hot" },
+  { en: "A restaurant in Japan stopped taking some tourists. How should tourists act in other countries?", zh: "日本一間餐廳不再接待某些遊客。遊客在國外應該怎麼表現？", cat: "hot" },
+  { en: "Electricity prices may go up again. How do you save power at home?", zh: "電價可能再漲。你在家怎麼省電？", cat: "hot" },
+  { en: "Rent in Taipei keeps going up. Is it better to rent or buy a house?", zh: "台北房租一直漲。租屋比較好還是買房比較好？", cat: "hot" },
+  { en: "AI helped solve very hard math problems this year. Can AI do science better than people?", zh: "AI 今年幫忙解開了很難的數學問題。AI 做科學能比人更好嗎？", cat: "hot" },
+  { en: "AI can copy voices and faces very well now. How can we know a video is real?", zh: "AI 現在很會模仿聲音和臉。我們怎麼知道影片是真的？", cat: "hot" },
+  { en: "More people use AI to write and code at work. Will AI take your job?", zh: "越來越多人用 AI 工作寫作和寫程式。AI 會搶走你的工作嗎？", cat: "hot" },
+  { en: "Taiwan's stock market is now one of the biggest in the world. Is this good for young people?", zh: "台股現在是全球最大的股市之一。這對年輕人是好事嗎？", cat: "hot" },
+  { en: "The Danjiang Bridge opened this year. Can one bridge change a city?", zh: "淡江大橋今年通車了。一座橋能改變一座城市嗎？", cat: "hot" },
+  { en: "Scam messages are getting smarter with AI. Have you ever got a scam message?", zh: "詐騙訊息因為 AI 變得更聰明。你收到過詐騙訊息嗎？", cat: "hot" },
+  { en: "Short videos are everywhere. How much time do you spend on them each day?", zh: "短影音到處都是。你每天花多少時間看？", cat: "hot" },
+  { en: "Many young people buy ETFs every month. Do you invest?", zh: "很多年輕人每月買 ETF。你有投資嗎？", cat: "hot" },
+  { en: "Effective altruism says we should help where help does the most good. Do you agree?", zh: "有效利他主義認為應該把幫助用在最有效的地方。你同意嗎？", cat: "deep" },
+  { en: "Global warming is making the world hotter. What should Taiwan do first?", zh: "全球暖化讓世界越來越熱。台灣應該先做什麼？", cat: "deep" },
+  { en: "Energy policy: should Taiwan use nuclear power again?", zh: "能源政策：台灣應該重新使用核電嗎？", cat: "deep" },
+  { en: "AI is changing work fast. Should the government give everyone basic income?", zh: "AI 快速改變工作。政府應該發給每個人基本收入嗎？", cat: "deep" },
+  { en: "America limits chip sales to China. Is this fair?", zh: "美國限制晶片賣給中國。這公平嗎？", cat: "deep" },
+  { en: "Tariffs make things from other countries cost more. Who really pays?", zh: "關稅讓外國商品變貴。到底是誰在付錢？", cat: "deep" },
+  { en: "Privacy is disappearing online. Do you still care?", zh: "網路上的隱私正在消失。你還在乎嗎？", cat: "deep" },
+  { en: "Fewer babies are being born. Is a smaller population a problem?", zh: "出生的嬰兒越來越少。人口變少是問題嗎？", cat: "deep" },
+  { en: "House prices are very high. Should the government control them?", zh: "房價非常高。政府應該管制房價嗎？", cat: "deep" },
+  { en: "Fast fashion harms nature. Should cheap clothes cost more?", zh: "快時尚傷害自然。便宜衣服應該賣更貴嗎？", cat: "deep" },
+  { en: "Should health care be free for everyone?", zh: "醫療應該對所有人免費嗎？", cat: "deep" },
+  { en: "Democracy is under pressure in many places. How can people protect it?", zh: "民主在很多地方受到壓力。人們怎麼保護民主？", cat: "deep" },
+  { en: "Gene editing can cure disease but also design babies. Where is the line?", zh: "基因編輯可以治病，也能設計嬰兒。界線在哪裡？", cat: "deep" },
+  { en: "If robots do all the work, what will people do with their time?", zh: "如果機器人做所有工作，人們要用時間做什麼？", cat: "deep" },
+  { en: "Is economic growth always good?", zh: "經濟成長永遠是好事嗎？", cat: "deep" },
+  { en: "What did you do last weekend?", zh: "你上週末做了什麼？", cat: "easy" },
+  { en: "What is your favorite food?", zh: "你最喜歡的食物是什麼？", cat: "easy" },
+  { en: "Describe your perfect day off.", zh: "描述你完美的休假日。", cat: "easy" },
+  { en: "What is one small thing that makes you happy?", zh: "有什麼小事讓你開心？", cat: "easy" },
+  { en: "Talk about a trip you remember.", zh: "聊聊一趟你記得的旅行。", cat: "easy" },
+  { en: "What do you usually do after work or school?", zh: "你下班或放學後通常做什麼？", cat: "easy" },
+  { en: "What music do you like?", zh: "你喜歡什麼音樂？", cat: "easy" },
+  { en: "Describe your hometown.", zh: "描述你的家鄉。", cat: "easy" },
+  { en: "What is a hobby you enjoy?", zh: "你喜歡什麼興趣嗜好？", cat: "easy" },
+  { en: "What did you learn recently?", zh: "你最近學到了什麼？", cat: "easy" },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -528,6 +529,10 @@ for (const [cat, label] of TOPIC_GROUPS) {
     b.className = "topic-item";
     b.type = "button";
     b.textContent = t.en;
+    const zhEl = document.createElement("span");
+    zhEl.className = "topic-zh";
+    zhEl.textContent = t.zh || "";
+    b.append(zhEl);
     b.dataset.en = t.en;
     b.addEventListener("click", async () => {
       $("topicPanel").hidden = true;
