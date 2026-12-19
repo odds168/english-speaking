@@ -119,7 +119,8 @@
       <button id="langBtnJoin" class="lang-btn" type="button">EN</button>
     </div>
     <div class="card">
-      <input id="nickname" type="text" maxlength="30" autocomplete="nickname" placeholder="暱稱">
+      <label id="nicknameLabel" for="nickname" style="margin-top:0">暱稱</label>
+      <input id="nickname" type="text" maxlength="30" autocomplete="nickname">
       <div class="role-row" style="margin-top:16px">
         <button id="pickSpeaker" class="role" type="button">🎙 講者</button>
         <button id="pickListener" class="role" type="button">🎧 聽眾</button>
@@ -601,7 +602,7 @@ function applyLang() {
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   document.title = t("docTitle");
   $("joinTitle").textContent = t("title");
-  $("nickname").placeholder = t("name");
+  $("nicknameLabel").textContent = t("name");
   $("pickSpeaker").textContent = t("speaker");
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
