@@ -121,7 +121,8 @@
     <div class="card">
       <label id="nicknameLabel" for="nickname" style="margin-top:0">暱稱</label>
       <input id="nickname" type="text" maxlength="30" autocomplete="nickname">
-      <div class="role-row" style="margin-top:16px">
+      <label id="roleLabel">身份</label>
+      <div class="role-row">
         <button id="pickSpeaker" class="role" type="button">🎙 講者</button>
         <button id="pickListener" class="role" type="button">🎧 聽眾</button>
       </div>
@@ -251,7 +252,7 @@ const $ = (id) => document.getElementById(id);
 // 介面語言：全部中文或全部英文，選擇記在自己裝置上。
 const STR = {
   zh: {
-    docTitle: "講者 / 聽眾互動區", title: "講者 / 聽眾互動區", name: "暱稱",
+    docTitle: "講者 / 聽眾互動區", title: "講者 / 聽眾互動區", name: "暱稱", roleLabel: "身份",
     speaker: "🎙 講者", listener: "🎧 聽眾", enter: "進入", send: "送出",
     switchRole: "🔁 切換", topicHead: "🎙 主題", listenerHead: "🎧 提示",
     topics: "📋 題目", newTopic: "🔀 換一題", clear: "🗑 清空",
@@ -267,7 +268,7 @@ const STR = {
     newPrompt: "🔔 新提示！",
   },
   en: {
-    docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name",
+    docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name", roleLabel: "Role",
     speaker: "🎙 Speaker", listener: "🎧 Listener", enter: "Enter", send: "Send",
     switchRole: "🔁 Switch", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
     topics: "📋 Topics", newTopic: "🔀 New", clear: "🗑 Clear",
@@ -603,6 +604,7 @@ function applyLang() {
   document.title = t("docTitle");
   $("joinTitle").textContent = t("title");
   $("nicknameLabel").textContent = t("name");
+  $("roleLabel").textContent = t("roleLabel");
   $("pickSpeaker").textContent = t("speaker");
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
