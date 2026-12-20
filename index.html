@@ -91,6 +91,11 @@
   #suggestions .done-btn { min-height:30px; font-size:13px; padding:4px 10px; margin:0; }
   #suggestions .new-badge { font-size:13px; padding:2px 8px; margin-bottom:6px; }
   .input-row { display:flex; gap:8px; margin-top:10px; }
+  .react-row { display:flex; gap:6px; margin-top:8px; }
+  .react-btn { flex:1; min-height:44px; font-size:24px; background:#e3efe9; }
+  .react-btn:active { background:#bfe3d4; }
+  .float-emoji { position:fixed; bottom:110px; font-size:40px; pointer-events:none; z-index:30; animation:floatUp 2.6s ease-out forwards; }
+  @keyframes floatUp { 0% { transform:translateY(0) scale(.7); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(-55vh) scale(1.25) rotate(12deg); opacity:0; } }
   .emoji-toggle { min-width:52px; min-height:52px; font-size:26px; background:#e3efe9; }
   .emoji-panel { display:grid; grid-template-columns:repeat(8, 1fr); gap:4px; margin-top:10px; padding:8px; background:#fff; border:1px solid #d8e6df; border-radius:16px; max-height:180px; overflow-y:auto; }
   .emoji-panel button { font-size:26px; min-height:44px; background:transparent; }
@@ -171,6 +176,13 @@
         <button id="clearBtn" class="clear-btn" type="button" hidden>🗑 清空</button>
       </div>
       <div id="suggestions"><p class="hint">還沒有提示。</p></div>
+      <div class="react-row" id="reactRow">
+        <button class="react-btn" type="button" data-emoji="👏">👏</button>
+        <button class="react-btn" type="button" data-emoji="😂">😂</button>
+        <button class="react-btn" type="button" data-emoji="❤️">❤️</button>
+        <button class="react-btn" type="button" data-emoji="👍">👍</button>
+        <button class="react-btn" type="button" data-emoji="🔥">🔥</button>
+      </div>
       <div id="emojiPanel" class="emoji-panel" hidden></div>
       <div class="input-row" id="inputRow">
         <button id="emojiBtn" class="emoji-toggle" type="button">😀</button>
@@ -376,8 +388,7 @@ function setRole(next) {
   $("shuffleBtn").hidden = role !== "speaker";
   $("topicListBtn").hidden = role !== "speaker";
   if (role !== "speaker") $("topicPanel").hidden = true;
-  // Speaker 不能輸入提示，只有 Listener 可以。
-  $("inputRow").hidden = role === "speaker";
+  // 講者和聽眾都可以輸入提示。
   // 清空提示只有 Speaker 能按。
   $("clearBtn").hidden = role !== "speaker";
   if (renderSuggestions) renderSuggestions();
@@ -613,7 +624,37 @@ function listen() {
     if (isNewArrival && role === "speaker") alertNewSuggestion();
     renderSuggestions(data, isNewArrival);
   });
+
+  // 即時反應：新反應以飄字顯示，舊的自動清掉。
+  let seenReactionIds = null;
+  onValue(ref(db, `rooms/${room}/reactions`), (snap) => {
+    const data = snap.val() || {};
+    const now = Date.now();
+    for (const [id, item] of Object.entries(data)) {
+      if (seenReactionIds && !seenReactionIds.has(id) && now - (item.ts || 0) < 8000) floatEmoji(item.emoji);
+      if (now - (item.ts || 0) > 15000) set(ref(db, `rooms/${room}/reactions/${id}`), null).catch(() => {});
+    }
+    seenReactionIds = new Set(Object.keys(data));
+  });
 }
+function floatEmoji(emoji) {
+  const el = document.createElement("div");
+  el.className = "float-emoji";
+  el.textContent = emoji;
+  el.style.left = (8 + Math.random() * 80) + "vw";
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2700);
+}
+let lastReactAt = 0;
+document.querySelectorAll(".react-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    if (!db || Date.now() - lastReactAt < 300) return;
+    lastReactAt = Date.now();
+    try {
+      await push(ref(db, `rooms/${room}/reactions`), { emoji: btn.dataset.emoji, ts: Date.now() });
+    } catch (e) { showToast(t("sendFail")); }
+  });
+});
 
 $("clearBtn").addEventListener("click", async () => {
   if (!db || role !== "speaker") return;
@@ -733,7 +774,7 @@ let lastSendAt = 0;
 async function sendSuggestion() {
   const input = $("suggestionInput");
   const text = input.value.trim().slice(0, 200);
-  if (!text || !db || role === "speaker") return;
+  if (!text || !db) return;
   // 送出冷卻 2 秒，防洗版；文字留在輸入框，不會不見。
   if (Date.now() - lastSendAt < 2000) { showToast(t("tooFast")); return; }
   lastSendAt = Date.now();
