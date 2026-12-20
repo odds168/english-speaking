@@ -678,12 +678,10 @@ $("switchBtn").addEventListener("click", async () => {
 // Speaker 可瀏覽全部 50 題並直接指定題目。
 // 題目分類可折疊：預設收合，目前主題所在分類自動展開；展開狀態記住。
 const expandedCats = new Set();
-let topicListBuilt = false;
 function buildTopicList() {
   const list = $("topicList");
   list.replaceChildren();
-  if (!topicListBuilt) {
-    topicListBuilt = true;
+  if (!expandedCats.size) {
     const cur = TOPICS.find(x => x.en === currentTopicEn);
     if (cur) expandedCats.add(cur.cat);
   }
@@ -785,7 +783,7 @@ function toggleLang() {
 $("langBtnJoin").addEventListener("click", toggleLang);
 $("langBtnRoom").addEventListener("click", toggleLang);
 applyLang();
-$("topicListBtn").addEventListener("click", () => { $("topicPanel").hidden = false; });
+$("topicListBtn").addEventListener("click", () => { buildTopicList(); $("topicPanel").hidden = false; });
 $("topicCloseBtn").addEventListener("click", () => { $("topicPanel").hidden = true; });
 
 $("shuffleBtn").addEventListener("click", async () => {
