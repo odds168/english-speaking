@@ -310,7 +310,7 @@ let room = "";
 // 房間代號藏在邀請連結裡（?r=...），沒有代號進不了房，掃描的人找不到房間。
 const roomCode = (() => {
   const r = new URLSearchParams(location.search).get("r") || "";
-  return /^[A-Za-z0-9_-]{8,40}$/.test(r) ? r : "";
+  return /^[A-Za-z0-9]{3}$/.test(r) ? r : "";
 })();
 let nickname = "";
 let uid = "";
