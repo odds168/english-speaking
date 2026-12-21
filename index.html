@@ -58,10 +58,13 @@
   main:has(#roomScreen:not([hidden])) { padding:0; height:100dvh; }
   #roomScreen { display:flex; flex-direction:column; height:100%; }
   .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
-  .my-role { flex:1; font-size:18px; font-weight:800; color:#0a403e; }
-  .conn-dot { width:10px; height:10px; border-radius:50%; background:#b45309; flex:none; }
-  .conn-dot.on { background:#2a9d8f; }
-  .conn-dot.off { background:#d62828; }
+  .me-badge { flex:1; display:inline-flex; align-items:center; gap:7px; align-self:center; width:fit-content; max-width:fit-content; padding:5px 14px 5px 11px; border-radius:999px; background:#e3efe9; color:#0a403e; box-shadow:inset 0 0 0 1px #cfe3d8; }
+  .me-badge.speaker { background:#0e5a56; color:#f7f3e8; box-shadow:none; }
+  .me-badge.listener { background:#f3e2b3; color:#6b4e00; box-shadow:inset 0 0 0 1px #e6cf8f; }
+  .my-role { font-size:16px; font-weight:800; line-height:1; white-space:nowrap; }
+  .conn-dot { width:9px; height:9px; border-radius:50%; background:#b45309; flex:none; box-shadow:0 0 0 3px rgba(255,255,255,.45); }
+  .conn-dot.on { background:#35d99a; }
+  .conn-dot.off { background:#ff5a4e; }
   #toast { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); background:#0a403e; color:#f7f3e8; font-size:16px; font-weight:700; padding:10px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(10,64,62,.25); opacity:0; pointer-events:none; transition:opacity .25s; z-index:10; white-space:nowrap; max-width:92vw; }
   #toast.show { opacity:1; }
   .room-bar h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
@@ -151,8 +154,10 @@
 
   <section id="roomScreen" hidden>
     <div class="room-bar">
-      <span id="connDot" class="conn-dot" title="連線狀態" aria-label="連線狀態"></span>
-      <span id="myRole" class="my-role"></span>
+      <span id="meBadge" class="me-badge">
+        <span id="connDot" class="conn-dot" title="連線狀態" aria-label="連線狀態"></span>
+        <span id="myRole" class="my-role"></span>
+      </span>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
       <button id="langBtnRoom" class="lang-btn" type="button">EN</button>
@@ -394,6 +399,7 @@ function setRole(next) {
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = t("switchRole");
   $("myRole").textContent = role === "speaker" ? t("speaker") : role === "listener" ? t("listener") : "";
+  $("meBadge").className = "me-badge" + (role ? " " + role : "");
   $("shuffleBtn").hidden = role !== "speaker";
   $("topicListBtn").hidden = role !== "speaker";
   if (role !== "speaker") $("topicPanel").hidden = true;
