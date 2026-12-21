@@ -23,7 +23,8 @@
   .role.selected { background:#0a403e; color:#fff; border-color:#0a403e; box-shadow:0 0 0 3px #e9c46a; }
   .role.selected::after { content:" ✓"; }
   #pickListener.selected { background:#f3e2b3; color:#6b4e00; border-color:#d9a441; box-shadow:0 0 0 3px #0a403e; }
-  .switch { background:#e9c46a; color:#173b38; }
+  .switch { background:#fffdf7; color:#0a403e; border:2px solid #0e5a56; }
+  .logout { background:#fffdf7; color:#8c2b24; border:2px solid #d8a7a2; }
   .verify-btn { position:relative; overflow:hidden; width:100%; min-height:64px; font-size:22px; font-weight:800; padding:14px; background:#fff; color:#0a403e; border:3px solid #b9d2c9; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; }
   .verify-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:#bfe3d4; }
   .verify-text { position:relative; }
@@ -163,6 +164,7 @@
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
       <button id="langBtnRoom" class="lang-btn" type="button">EN</button>
+      <button id="logoutBtn" class="bar-btn logout" type="button"></button>
     </div>
     <div class="members-bar">
       <span id="speakerCount" class="hint"></span>
@@ -295,7 +297,7 @@ const STR = {
   zh: {
     docTitle: "講者 / 聽眾互動區", title: "講者 / 聽眾互動區", name: "暱稱", roleLabel: "身份",
     speaker: "🎙 講者", listener: "🎧 聽眾", enter: "進入", send: "送出",
-    switchRole: "🔁 切換", topicHead: "🎙 主題", listenerHead: "🎧 提示",
+    switchRole: "🔁 切換", logout: "🚪 登出", logoutConfirm: "登出並離開房間？", topicHead: "🎙 主題", listenerHead: "🎧 提示",
     topics: "📋 題目", newTopic: "🔀 換一題", clear: "🗑 清空",
     allTopics: "📋 全部題目", close: "✕ 關閉",
     life: "🏠 生活實用（5）", travel: "✈️ 旅遊美食（5）", media: "🎬 影視音樂（5）", health: "🏃 健康運動（5）", fun: "🎨 創意有趣（5）", money: "💰 金錢消費（5）", work: "💼 工作學習（5）", tw: "🇹🇼 台灣熱門（5）", world: "🌍 國際熱門（5）", deep: "💭 深度（5）",
@@ -313,7 +315,7 @@ const STR = {
   en: {
     docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name", roleLabel: "Role",
     speaker: "🎙 Speaker", listener: "🎧 Listener", enter: "Enter", send: "Send",
-    switchRole: "🔁 Switch", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
+    switchRole: "🔁 Switch", logout: "🚪 Logout", logoutConfirm: "Log out and leave the room?", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
     topics: "📋 Topics", newTopic: "🔀 New", clear: "🗑 Clear",
     allTopics: "📋 All Topics", close: "✕ Close",
     life: "🏠 Life (5)", travel: "✈️ Travel (5)", media: "🎬 Movies & Music (5)", health: "🏃 Health (5)", fun: "🎨 Fun (5)", money: "💰 Money (5)", work: "💼 Work (5)", tw: "🇹🇼 Taiwan (5)", world: "🌍 World (5)", deep: "💭 Deep (5)",
@@ -335,6 +337,17 @@ const t = (key) => STR[lang][key];
 let connState = null;
 let lastMemberEntries = [];
 let role = ""; // 未選擇，必填
+let inRoom = false;
+// 關閉網頁後 3 分鐘內重開，自動回到房間不用重新登入。
+function touchSession() {
+  if (!inRoom) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
+    saved.ts = Date.now();
+    localStorage.setItem("englishSpeaking", JSON.stringify(saved));
+  } catch (e) {}
+}
+window.addEventListener("pagehide", touchSession);
 let room = "";
 // 房間代號藏在邀請連結裡（?r=...），沒有代號進不了房，掃描的人找不到房間。
 const roomCode = (() => {
@@ -401,6 +414,7 @@ function setRole(next) {
   $("pickSpeaker").classList.toggle("selected", role === "speaker");
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = t("switchRole");
+  $("logoutBtn").textContent = t("logout");
   $("myRole").textContent = role === "speaker" ? t("speaker") : role === "listener" ? t("listener") : "";
   $("meBadge").className = "me-badge" + (role ? " " + role : "");
   $("shuffleBtn").hidden = role !== "speaker";
@@ -516,7 +530,7 @@ $("joinBtn").addEventListener("click", async () => {
     return;
   }
   try {
-    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role }));
+    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role, ts: Date.now() }));
   } catch (e) {}
   if (firebaseConfig.apiKey.startsWith("PASTE_")) {
     $("joinError").textContent = t("connFail");
@@ -541,6 +555,9 @@ $("joinBtn").addEventListener("click", async () => {
 
     $("joinScreen").hidden = true;
     $("roomScreen").hidden = false;
+    inRoom = true;
+    touchSession();
+    setInterval(touchSession, 20000);
     setRole(role);
     listen();
   } catch (err) {
@@ -683,11 +700,23 @@ $("clearBtn").addEventListener("click", async () => {
     set(ref(db, `rooms/${room}/suggestions/${id}`), null)));
 });
 
+$("logoutBtn").addEventListener("click", async () => {
+  if (!confirm(t("logoutConfirm"))) return;
+  inRoom = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
+    delete saved.ts; delete saved.role; delete saved.room;
+    localStorage.setItem("englishSpeaking", JSON.stringify(saved));
+    sessionStorage.removeItem("englishSpeakingVerified");
+  } catch (e) {}
+  try { if (db && uid) await set(ref(db, `rooms/${room}/members/${uid}`), null); } catch (e) {}
+  location.reload();
+});
 $("switchBtn").addEventListener("click", async () => {
   // 允許多位 Speaker 同時存在：切換只改自己的角色，不影響別人。
   setRole(role === "speaker" ? "listener" : "speaker");
   try {
-    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role }));
+    localStorage.setItem("englishSpeaking", JSON.stringify({ nickname, room, role, ts: Date.now() }));
   } catch (e) {}
   if (db && uid) await update(ref(db, `rooms/${room}/members/${uid}`), { role });
 });
@@ -800,6 +829,19 @@ function toggleLang() {
 $("langBtnJoin").addEventListener("click", toggleLang);
 $("langBtnRoom").addEventListener("click", toggleLang);
 applyLang();
+// 3 分鐘內關閉重開：自動登入回房間。
+try {
+  const saved = JSON.parse(localStorage.getItem("englishSpeaking") || "{}");
+  if (roomCode && saved.room === roomCode && saved.nickname
+      && (saved.role === "speaker" || saved.role === "listener")
+      && saved.ts && Date.now() - saved.ts <= 3 * 60 * 1000) {
+    $("nickname").value = saved.nickname;
+    setRole(saved.role);
+    verified = true;
+    renderVerify();
+    $("joinBtn").click();
+  }
+} catch (e) {}
 $("topicListBtn").addEventListener("click", () => { buildTopicList(); $("topicPanel").hidden = false; });
 $("topicCloseBtn").addEventListener("click", () => { $("topicPanel").hidden = true; });
 
