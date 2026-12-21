@@ -198,7 +198,7 @@
         <button class="react-btn" type="button" data-emoji="😄">😄</button>
         <button class="react-btn" type="button" data-emoji="👍">👍</button>
         <button class="react-btn" type="button" data-emoji="🤔">🤔</button>
-        <button class="react-btn" type="button" data-emoji="🙏">🙏</button>
+        <button class="react-btn" type="button" data-emoji="💯">💯</button>
         <button class="react-btn" type="button" data-emoji="😍">😍</button>
       </div>
       <div id="emojiPanel" class="emoji-panel" hidden></div>
@@ -883,7 +883,7 @@ async function sendSuggestion() {
 $("sendBtn").addEventListener("click", sendSuggestion);
 
 // Emoji 選擇面板：點了就加到輸入框裡。
-const EMOJIS = ["😀","😂","🥰","😍","🤔","😮","😢","😡","👍","👎","👏","🙏","💪","🔥","❤️","⭐","🎉","😴","🤣","😅","🙂","😉","😎","🥳","😱","🤯","👀","💡","✅","❌","❓","❗","🍔","🍜","☕","🍺","🌧️","☀️","🐶","🐱","⚽","🎵","📚","✈️","🏠","💰","⏰","📱"];
+const EMOJIS = ["😀","😂","🥰","😍","🤔","😮","😢","😡","👍","👎","👏","💯","💪","🔥","❤️","⭐","🎉","😴","🤣","😅","🙂","😉","😎","🥳","😱","🤯","👀","💡","✅","❌","❓","❗","🍔","🍜","☕","🍺","🌧️","☀️","🐶","🐱","⚽","🎵","📚","✈️","🏠","💰","⏰","📱"];
 const emojiPanel = $("emojiPanel");
 for (const e of EMOJIS) {
   const b = document.createElement("button");
