@@ -808,7 +808,8 @@ function applyLang() {
   $("pickListener").textContent = t("listener");
   $("joinBtn").textContent = t("enter");
   $("sendBtn").textContent = t("send");
-  $("topicHeadLabel").textContent = t("topicHead");
+  { const ti = TOPICS.findIndex(x => x.en === currentTopicEn);
+    $("topicHeadLabel").textContent = t("topicHead") + (ti >= 0 ? " · " + String(ti + 1).padStart(2, "0") : ""); }
   $("listenerHead").textContent = t("listenerHead");
   $("topicListBtn").textContent = t("topics");
   $("shuffleBtn").textContent = t("newTopic");
