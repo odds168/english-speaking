@@ -67,6 +67,8 @@
   .conn-dot.off { background:#ff5a4e; }
   #toast { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); background:#0a403e; color:#f7f3e8; font-size:16px; font-weight:700; padding:10px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(10,64,62,.25); opacity:0; pointer-events:none; transition:opacity .25s; z-index:10; white-space:nowrap; max-width:92vw; }
   #toast.show { opacity:1; }
+  #senderTip { position:fixed; z-index:20; background:#0a403e; color:#f7f3e8; font-size:14px; font-weight:700; padding:5px 12px; border-radius:999px; box-shadow:0 6px 18px rgba(10,64,62,.3); opacity:0; pointer-events:none; transition:opacity .15s; transform:translate(-50%,-100%); white-space:nowrap; }
+  #senderTip.show { opacity:1; }
   .room-bar h1 { font-size:16px; margin:0; flex:1; white-space:nowrap; }
   .topic-head { display:flex; align-items:center; }
   .topic-head .hint { flex:1; }
@@ -204,7 +206,8 @@
         <button id="sendBtn" class="big" type="button">送出</button>
       </div>
     </div>
-    <div id="toast" aria-live="polite"></div>
+    <div id="senderTip"></div>
+<div id="toast" aria-live="polite"></div>
     <div id="topicPanel" hidden>
       <div class="topic-panel-head">
         <h2 id="panelTitle">📋 全部題目</h2>
@@ -611,6 +614,7 @@ function listen() {
       card.className = "suggestion" + (item.done ? " done" : "")
         + (id === latestId ? " latest" : "")
         + (id === latestId && isNewArrival ? " flash" : "");
+      card.dataset.from = item.from || "";
       const text = document.createElement("span");
       text.className = "text";
       text.textContent = item.text;
@@ -845,6 +849,23 @@ for (const e of EMOJIS) {
 $("emojiBtn").addEventListener("click", () => {
   emojiPanel.hidden = !emojiPanel.hidden;
 });
+// 滑鼠移到提示上，浮動顯示發送者暱稱。
+{
+  const tip = $("senderTip");
+  const box = $("suggestions");
+  const hide = () => tip.classList.remove("show");
+  box.addEventListener("mouseover", (e) => {
+    const card = e.target.closest(".suggestion");
+    if (!card || !card.dataset.from) { hide(); return; }
+    const r = card.getBoundingClientRect();
+    tip.textContent = card.dataset.from;
+    tip.style.left = (r.left + r.width / 2) + "px";
+    tip.style.top = (r.top - 6) + "px";
+    tip.classList.add("show");
+  });
+  box.addEventListener("mouseleave", hide);
+  box.addEventListener("scroll", hide);
+}
 $("suggestionInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) sendSuggestion();
 });
