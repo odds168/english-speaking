@@ -298,7 +298,7 @@ const STR = {
   zh: {
     docTitle: "講者 / 聽眾互動區", title: "講者 / 聽眾互動區", name: "暱稱", roleLabel: "身份",
     speaker: "🎙 講者", listener: "🎧 聽眾", enter: "進入", send: "送出",
-    switchRole: "🔁 切換", logout: "🚪 登出", logoutConfirm: "登出並離開房間？", topicHead: "🎙 主題", listenerHead: "🎧 提示",
+    switchRole: "🔁 切換", logout: "❌", logoutConfirm: "登出並離開房間？", topicHead: "🎙 主題", listenerHead: "🎧 提示",
     topics: "📋 題目", newTopic: "🔀 換一題", clear: "🗑 清空",
     allTopics: "📋 全部題目", close: "✕ 關閉",
     life: "🏠 生活實用（5）", travel: "✈️ 旅遊美食（5）", media: "🎬 影視音樂（5）", health: "🏃 健康運動（5）", fun: "🎨 創意有趣（5）", money: "💰 金錢消費（5）", work: "💼 工作學習（5）", tw: "🇹🇼 台灣熱門（5）", world: "🌍 國際熱門（5）", deep: "💭 深度（5）",
@@ -316,7 +316,7 @@ const STR = {
   en: {
     docTitle: "Speaker / Listener", title: "Speaker / Listener", name: "Name", roleLabel: "Role",
     speaker: "🎙 Speaker", listener: "🎧 Listener", enter: "Enter", send: "Send",
-    switchRole: "🔁 Switch", logout: "🚪 Logout", logoutConfirm: "Log out and leave the room?", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
+    switchRole: "🔁 Switch", logout: "❌", logoutConfirm: "Log out and leave the room?", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
     topics: "📋 Topics", newTopic: "🔀 New", clear: "🗑 Clear",
     allTopics: "📋 All Topics", close: "✕ Close",
     life: "🏠 Life (5)", travel: "✈️ Travel (5)", media: "🎬 Movies & Music (5)", health: "🏃 Health (5)", fun: "🎨 Fun (5)", money: "💰 Money (5)", work: "💼 Work (5)", tw: "🇹🇼 Taiwan (5)", world: "🌍 World (5)", deep: "💭 Deep (5)",
@@ -416,6 +416,8 @@ function setRole(next) {
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = t("switchRole");
   $("logoutBtn").textContent = t("logout");
+  $("logoutBtn").title = lang === "zh" ? "登出" : "Logout";
+  $("logoutBtn").setAttribute("aria-label", $("logoutBtn").title);
   $("myRole").textContent = role === "speaker" ? t("speaker") : role === "listener" ? t("listener") : "";
   $("meBadge").className = "me-badge" + (role ? " " + role : "");
   $("shuffleBtn").hidden = role !== "speaker";
