@@ -121,6 +121,7 @@
   .topic-group-head .arrow { margin-left:auto; font-size:16px; }
   .topic-item { display:block; width:100%; text-align:left; font-size:20px; line-height:1.45; background:#fffdf7; color:#173b38; border:2px solid #d8e6df; border-radius:16px; padding:14px 16px; margin:8px 0; }
   .topic-item.current { border:3px solid #0e5a56; background:#dff0e8; font-weight:700; }
+  .topic-num { font-weight:800; color:#0e5a56; margin-right:6px; }
   .topic-zh { display:block; font-size:16px; line-height:1.45; color:#6b7f7a; margin-top:4px; font-weight:400; }
   @media (min-width:761px) {
     /* iPad / PC：置中、滿版高度，上下分區跟手機一樣 */
@@ -604,6 +605,8 @@ function listen() {
     currentTopicEn = topic.en;
     rememberTopic(topic.en);
     $("topicEn").textContent = topic.en;
+    const topicIdx = TOPICS.findIndex(x => x.en === topic.en);
+    $("topicHeadLabel").textContent = t("topicHead") + (topicIdx >= 0 ? " · " + String(topicIdx + 1).padStart(2, "0") : "");
     document.querySelectorAll(".topic-item").forEach(el =>
       el.classList.toggle("current", el.dataset.en === topic.en));
   });
@@ -753,7 +756,10 @@ function buildTopicList() {
       const b = document.createElement("button");
       b.className = "topic-item" + (topic.en === currentTopicEn ? " current" : "");
       b.type = "button";
-      b.textContent = topic.en;
+      const num = document.createElement("span");
+      num.className = "topic-num";
+      num.textContent = String(TOPICS.indexOf(topic) + 1).padStart(2, "0");
+      b.append(num, document.createTextNode(topic.en));
       if (lang === "zh") {
         const zhEl = document.createElement("span");
         zhEl.className = "topic-zh";
