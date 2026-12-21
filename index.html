@@ -92,7 +92,7 @@
   #suggestions .new-badge { font-size:13px; padding:2px 8px; margin-bottom:6px; }
   .input-row { display:flex; gap:8px; margin-top:10px; }
   .react-row { display:flex; gap:4px; margin-top:6px; }
-  .react-btn { flex:none; width:40px; height:40px; min-height:40px; padding:0; font-size:20px; border-radius:50%; background:#e3efe9; }
+  .react-btn { flex:1 1 0; max-width:44px; min-width:0; height:40px; min-height:40px; padding:0; font-size:19px; border-radius:50%; background:#e3efe9; }
   .react-btn:active { background:#bfe3d4; }
   .float-emoji { position:fixed; bottom:110px; font-size:40px; pointer-events:none; z-index:30; animation:floatUp 2.6s ease-out forwards; }
   @keyframes floatUp { 0% { transform:translateY(0) scale(.7); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(-55vh) scale(1.25) rotate(12deg); opacity:0; } }
@@ -184,6 +184,12 @@
         <button class="react-btn" type="button" data-emoji="❤️">❤️</button>
         <button class="react-btn" type="button" data-emoji="👍">👍</button>
         <button class="react-btn" type="button" data-emoji="🔥">🔥</button>
+        <button class="react-btn" type="button" data-emoji="🎉">🎉</button>
+        <button class="react-btn" type="button" data-emoji="💪">💪</button>
+        <button class="react-btn" type="button" data-emoji="🤔">🤔</button>
+        <button class="react-btn" type="button" data-emoji="😮">😮</button>
+        <button class="react-btn" type="button" data-emoji="🙏">🙏</button>
+        <button class="react-btn" type="button" data-emoji="⭐">⭐</button>
       </div>
       <div id="emojiPanel" class="emoji-panel" hidden></div>
       <div class="input-row" id="inputRow">
