@@ -59,7 +59,7 @@
   main:has(#roomScreen:not([hidden])) { padding:0; height:100dvh; }
   #roomScreen { display:flex; flex-direction:column; height:100%; }
   .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
-  .me-badge { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:#fffdf7; border:2px solid #0e5a56; flex:none; }
+  .me-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:#fffdf7; border:2px solid #0e5a56; font-size:15px; flex:none; }
         .conn-dot { width:9px; height:9px; border-radius:50%; background:#b45309; flex:none; box-shadow:0 0 0 3px rgba(255,255,255,.45); }
   .conn-dot.on { background:#35d99a; }
   .conn-dot.off { background:#ff5a4e; }
@@ -156,7 +156,7 @@
   <section id="roomScreen" hidden>
     <div class="room-bar">
       <span id="meBadge" class="me-badge">
-        <span id="connDot" class="conn-dot" title="連線狀態" aria-label="連線狀態"></span>
+        <span id="connDot" class="conn-dot" title="連線狀態" aria-label="連線狀態"></span><span id="myRoleIcon">🎧</span>
               </span>
       <button id="switchBtn" class="bar-btn switch" type="button"></button>
       <button id="copyLinkBtn" class="bar-btn copy-link" type="button">🔗</button>
@@ -411,6 +411,7 @@ function setRole(next) {
   $("pickSpeaker").classList.toggle("selected", role === "speaker");
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = t("switchRole");
+  $("myRoleIcon").textContent = role === "speaker" ? "🎙" : "🎧";
   $("logoutBtn").textContent = t("logout");
   $("logoutBtn").title = lang === "zh" ? "登出" : "Logout";
   $("logoutBtn").setAttribute("aria-label", $("logoutBtn").title);
