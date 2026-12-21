@@ -59,7 +59,9 @@
   main:has(#roomScreen:not([hidden])) { padding:0; height:100dvh; }
   #roomScreen { display:flex; flex-direction:column; height:100%; }
   .room-bar { display:flex; align-items:center; gap:6px; padding:8px 10px 0; }
-  .me-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:#fffdf7; border:2px solid #0e5a56; font-size:15px; flex:none; }
+  .me-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:#f6e7b8; border:2px solid #0e5a56; font-size:15px; flex:none; }
+  .me-badge.speaker { background:#0e5a56; }
+  .me-badge.listener { background:#f6e7b8; }
         .conn-dot { width:9px; height:9px; border-radius:50%; background:#b45309; flex:none; box-shadow:0 0 0 3px rgba(255,255,255,.45); }
   .conn-dot.on { background:#35d99a; }
   .conn-dot.off { background:#ff5a4e; }
@@ -412,6 +414,7 @@ function setRole(next) {
   $("pickListener").classList.toggle("selected", role === "listener");
   $("switchBtn").textContent = t("switchRole");
   $("myRoleIcon").textContent = role === "speaker" ? "🎙" : "🎧";
+  $("meBadge").className = "me-badge " + role;
   $("logoutBtn").textContent = t("logout");
   $("logoutBtn").title = lang === "zh" ? "登出" : "Logout";
   $("logoutBtn").setAttribute("aria-label", $("logoutBtn").title);
