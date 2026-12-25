@@ -312,7 +312,7 @@ const STR = {
   },
 };
 let lang = "zh";
-try { if (localStorage.getItem("englishSpeakingLang") === "en") lang = "en"; } catch (e) {}
+// 預設語言固定中文（Wu 2026-12-25），切換只在本次開啟有效。
 const t = (key) => STR[lang][key];
 let connState = null;
 let lastMemberEntries = [];
@@ -811,7 +811,7 @@ function applyLang() {
 }
 function toggleLang() {
   lang = lang === "zh" ? "en" : "zh";
-  try { localStorage.setItem("englishSpeakingLang", lang); } catch (e) {}
+
   applyLang();
 }
 $("langBtnJoin").addEventListener("click", toggleLang);
