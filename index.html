@@ -239,21 +239,21 @@ const firebaseConfig = {
 // =====================================================
 
 const TOPICS = [
-  { en: "What is the first drink you have in the morning?", zh: "你早上第一杯喝的是什麼？", cat: "life" },
-  { en: "For a short trip in Taiwan, do you like the train or driving more?", zh: "在台灣短途旅行，你比較喜歡搭火車還是開車？", cat: "life" },
-  { en: "What song do you often sing when you are alone?", zh: "你一個人的時候常唱什麼歌？", cat: "life" },
-  { en: "How many hours of sleep do you need to feel good?", zh: "你需要睡幾小時才會覺得精神好？", cat: "life" },
-  { en: "What soup makes you feel warm and happy?", zh: "什麼湯會讓你覺得溫暖又開心？", cat: "life" },
   { en: "Your phone has only 5% battery and no charger. What do you save it for?", zh: "手機只剩5%電、又沒有充電器。你會把電留給什麼？", cat: "fun" },
   { en: "You are stuck in an elevator with a stranger. What do you talk about?", zh: "你和陌生人困在電梯裡。你們會聊什麼？", cat: "fun" },
   { en: "A food delivery brings you the wrong meal. Do you eat it or call the shop?", zh: "外送送錯餐了。你會吃掉還是打給店家？", cat: "fun" },
   { en: "Your friend is one hour late again. What do you say when they arrive?", zh: "朋友又遲到一小時。他到時你會說什麼？", cat: "fun" },
   { en: "Heavy rain starts and you have no umbrella. Do you run, wait, or buy one?", zh: "突然下大雨，你沒帶傘。你會跑、等，還是買一把？", cat: "fun" },
+  { en: "You find a wallet on the street with money inside. What do you do?", zh: "你在街上撿到一個有錢的皮夾。你會怎麼做？", cat: "fun" },
+  { en: "Your boss calls you on your day off. Do you answer the phone?", zh: "老闆在你休假時打電話來。你會接嗎？", cat: "fun" },
+  { en: "You cook for friends and the food is too salty. What do you do?", zh: "你煮菜給朋友吃，結果太鹹。你會怎麼做？", cat: "fun" },
+  { en: "A stranger asks to borrow your phone. Do you say yes?", zh: "陌生人想借你的手機。你會答應嗎？", cat: "fun" },
+  { en: "You are late for an important meeting. What is your best excuse?", zh: "你重要會議要遲到了。你最好的理由是什麼？", cat: "fun" },
+  { en: "What is the first drink you have in the morning?", zh: "你早上第一杯喝的是什麼？", cat: "money" },
   { en: "Which monthly payment would you stop first to save money?", zh: "想省錢時，你會先停掉哪一筆月費？", cat: "money" },
   { en: "Do you buy second-hand things? What is a good deal you found?", zh: "你會買二手東西嗎？你找到過什麼划算的東西？", cat: "money" },
   { en: "Would you work overtime for more pay, or go home on time?", zh: "你會為了多賺錢加班，還是準時回家？", cat: "money" },
   { en: "Is a paid online class better than free videos for learning?", zh: "學東西時，付費線上課比免費影片好嗎？", cat: "money" },
-  { en: "When friends eat out, should they split the bill or take turns paying?", zh: "朋友聚餐時，應該各付各的，還是輪流請客？", cat: "money" },
   { en: "A cold wave brought 8 degrees to north Taiwan. How do you keep old people safe?", zh: "寒流讓北台灣降到8度。你怎麼讓長輩安全過冬？", cat: "tw" },
   { en: "Some council members did not vote for their own party. Should the party kick them out?", zh: "有些議員沒投給自己政黨的人。政黨應該開除他們嗎？", cat: "tw" },
   { en: "A former county leader is held in a corruption case. How can Taiwan stop this?", zh: "一位前縣長因貪污案被羈押。台灣怎麼防止這種事？", cat: "tw" },
@@ -280,7 +280,7 @@ const STR = {
     switchRole: "🔁 切換", logout: "❌", logoutConfirm: "登出並離開房間？", topicHead: "🎙 主題", listenerHead: "🎧 提示",
     topics: "📋 題目", newTopic: "🔀 換一題", clear: "🗑 清空",
     allTopics: "📋 全部題目", close: "✕ 關閉",
-    life: "🏠 生活日常（5）", fun: "🎨 創意有趣（5）", money: "💰 金錢工作（5）", tw: "🇹🇼 台灣熱門（5）", world: "🌍 國際熱門（5）", deep: "💭 深度（5）",
+    fun: "🎨 創意有趣（10）", money: "💰 金錢工作（5）", tw: "🇹🇼 台灣熱門（5）", world: "🌍 國際熱門（5）", deep: "💭 深度（5）",
     done: "完成", undo: "取消", noPrompts: "還沒有提示。", promptPh: "輸入提示…",
     people: (n) => `${n} 人`, you: "（你）",
     needName: "請輸入暱稱。", needRole: "請選講者或聽眾。",
@@ -298,7 +298,7 @@ const STR = {
     switchRole: "🔁 Switch", logout: "❌", logoutConfirm: "Log out and leave the room?", topicHead: "🎙 Topic", listenerHead: "🎧 Prompts",
     topics: "📋 Topics", newTopic: "🔀 New", clear: "🗑 Clear",
     allTopics: "📋 All Topics", close: "✕ Close",
-    life: "🏠 Daily Life (5)", fun: "🎨 Fun (5)", money: "💰 Money & Work (5)", tw: "🇹🇼 Taiwan (5)", world: "🌍 World (5)", deep: "💭 Deep (5)",
+    fun: "🎨 Fun (10)", money: "💰 Money & Work (5)", tw: "🇹🇼 Taiwan (5)", world: "🌍 World (5)", deep: "💭 Deep (5)",
     done: "Done", undo: "Undo", noPrompts: "No prompts yet.", promptPh: "Type a prompt…",
     people: (n) => `${n} people`, you: " (you)",
     needName: "Enter your name.", needRole: "Pick Speaker or Listener.",
@@ -715,7 +715,7 @@ function buildTopicList() {
     const cur = TOPICS.find(x => x.en === currentTopicEn);
     if (cur) expandedCats.add(cur.cat);
   }
-  for (const cat of ["life", "fun", "money", "tw", "world", "deep"]) {
+  for (const cat of ["fun", "money", "tw", "world", "deep"]) {
     const h = document.createElement("button");
     h.className = "topic-group-head";
     h.type = "button";
